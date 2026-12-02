@@ -1,0 +1,26 @@
+{
+  "name": "portfolio-juan-quiroga-studio",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "sanity dev",
+    "dev:prod": "SANITY_STUDIO_DATASET=production sanity dev",
+    "start": "sanity start",
+    "build": "sanity build",
+    "deploy": "SANITY_STUDIO_DATASET=production sanity deploy",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@sanity/orderable-document-list": "^2.0.32",
+    "@sanity/vision": "^6.27.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "sanity": "^6.27.0",
+    "styled-components": "^6.7.0"
+  },
+  "devDependencies": {
+    "@types/react": "^19.0.0",
+    "typescript": "^5.9.2"
+  }
+}
