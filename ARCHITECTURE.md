@@ -69,9 +69,10 @@ El sistema sigue un patrón **JAMstack / Headless** desacoplado en tres capas si
   * `main`: **Producción** (despliegue automático al sitio público en Cloudflare Pages).
   * `develop`: **Integración / Staging** (despliegue automático a URL fija de preview `develop.<proyecto>.pages.dev` para validar varias funcionalidades juntas con el cliente antes de pasar a producción).
   * `feat/*` y `fix/*`: ramas cortas creadas desde `develop` que se integran mediante Pull Request hacia `develop`.
-* **CI Automático (GitHub Actions):**
+* **CI/CD Automático (GitHub Actions):**
   * `.github/workflows/ci.yml`: ejecuta `npm ci`, `typecheck`, `lint`, `test` (Vitest) y `build` en cada `push` y Pull Request hacia `develop` y `main`.
   * `.github/workflows/branch-flow.yml`: valida que los Pull Requests hacia `main` provengan únicamente de `develop`.
+  * `.github/workflows/studio.yml`: valida (`typecheck` + `build`) los cambios en `studio/**` y despliega automáticamente Sanity Studio al mergear en `main`.
 * **Hosting & CD:** Cloudflare Pages (despliegue continuo por rama, SSL gratuito, ancho de banda ilimitado y uso comercial permitido).
 
 ---

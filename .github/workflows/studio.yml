@@ -1,0 +1,54 @@
+name: Studio CI/CD
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'studio/**'
+  pull_request:
+    branches: [main, develop]
+    paths:
+      - 'studio/**'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  studio:
+    name: Sanity Studio Check & Deploy
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: studio
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: studio/package-lock.json
+
+      - name: Install Studio dependencies
+        run: npm ci
+
+      - name: Typecheck Studio
+        run: npm run typecheck
+
+      - name: Build Studio
+        env:
+          SANITY_STUDIO_PROJECT_ID: kyaimwos
+          SANITY_STUDIO_DATASET: production
+        run: npm run build
+
+      - name: Deploy Studio to Sanity Hosting
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        env:
+          SANITY_AUTH_TOKEN: ${{ secrets.SANITY_AUTH_TOKEN }}
+          SANITY_STUDIO_PROJECT_ID: kyaimwos
+          SANITY_STUDIO_DATASET: production
+        run: npx sanity deploy --yes
