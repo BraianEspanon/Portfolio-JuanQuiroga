@@ -45,10 +45,32 @@ npm run dev
 
 ---
 
+## Sanity Studio (`studio/`)
+
+El panel de administración vive en `studio/` con dependencias aisladas y soporte para dos datasets (`development` en local/previews y `production` en vivo):
+
+```bash
+cd studio
+npm install
+cp .env.example .env.local
+npm run dev
+```
+
+| Comando (dentro de `studio/`) | Descripción |
+| :--- | :--- |
+| `npm run dev` | Levanta el Studio local contra el dataset configurado en `studio/.env.local` (`development`). |
+| `npm run dev:prod` | Levanta el Studio local apuntando al dataset `production`. |
+| `npm run typecheck` | Valida tipos de esquemas y configuración de Sanity. |
+| `npm run build` | Compila el Studio en `studio/dist/`. |
+| `npm run deploy` | Publica el Studio en Sanity Hosting forzando el dataset `production`. |
+
+---
+
 ## Flujo de Ramas y CI/CD
 
-* **`main`**: producción (despliegue automático en Cloudflare Pages). Solo recibe Pull Requests desde `develop`.
-* **`develop`**: integración / staging (preview fija en Cloudflare Pages). Recibe Pull Requests desde ramas de trabajo.
-* **CI Automático**:
+* **`main`**: producción (despliegue automático en Cloudflare Pages con dataset `production`). Solo recibe Pull Requests desde `develop`.
+* **`develop`**: integración / staging (preview fija en Cloudflare Pages con dataset `development`). Recibe Pull Requests desde ramas de trabajo.
+* **CI/CD Automático**:
   * `.github/workflows/ci.yml`: corre `typecheck`, `lint`, `test` y `build`.
   * `.github/workflows/branch-flow.yml`: valida que únicamente `develop` pueda mergearse en `main`.
+  * `.github/workflows/studio.yml`: valida cambios en `studio/**` y despliega Sanity Studio automáticamente al mergear en `main`.
