@@ -1,0 +1,7 @@
+node_modules
+dist
+.sanity
+*.tsbuildinfo
+.env
+.env.*
+!.env.example

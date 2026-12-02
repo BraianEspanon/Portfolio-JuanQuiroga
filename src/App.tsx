@@ -1,9 +1,40 @@
 import { motion } from 'motion/react';
 import { ChevronDown, Film, MessageCircle } from 'lucide-react';
 import { Container } from '@/components/layout/Container';
-import { isSanityConfigured } from '@/lib/sanityClient';
+import { usePortfolioData } from '@/hooks/usePortfolioData';
+import { getOptimizedImageUrl } from '@/lib/sanityImage';
+import { buildWhatsAppUrl } from '@/lib/videoUtils';
 
 export default function App() {
+  const { data, loading, error, isConfigured } = usePortfolioData();
+  const settings = data.siteSettings;
+  const avatarUrl = getOptimizedImageUrl(settings?.avatar, 320);
+
+  const heroTitle = settings?.heroTitle || 'Juan Quiroga - Filmmaker & Editor de Video';
+  const heroSubtitle =
+    settings?.heroSubtitle ||
+    'Filmmaker, editor de video y diseñador de sonido con prioridad en narrativas visuales.';
+
+  const whatsappHref = settings?.whatsappNumber
+    ? buildWhatsAppUrl(settings.whatsappNumber)
+    : '#proyectos';
+
+  const statusText = !isConfigured
+    ? 'Sanity sin configurar (.env.local)'
+    : loading
+      ? 'Conectando con Sanity...'
+      : error
+        ? 'Error de conexión con Sanity'
+        : `Sanity conectado · ${data.projects.length} proyectos · ${data.services.length} servicios`;
+
+  const statusDotClass = !isConfigured
+    ? 'bg-amber-400'
+    : error
+      ? 'bg-rose-400'
+      : loading
+        ? 'bg-sky-400 animate-pulse'
+        : 'bg-emerald-400';
+
   return (
     <div className="bg-portfolio-backdrop min-h-screen text-white">
       <main className="flex min-h-screen flex-col justify-center py-20">
@@ -14,38 +45,38 @@ export default function App() {
             transition={{ duration: 0.45, ease: 'easeOut' }}
             className="flex max-w-2xl flex-col items-center gap-6"
           >
-            <div className="flex size-28 items-center justify-center rounded-full border border-white/15 bg-white/5 shadow-2xl shadow-accent/30">
-              <Film className="size-10 text-white/80" strokeWidth={1.5} />
-            </div>
+            {avatarUrl ? (
+              <img
+                src={avatarUrl}
+                alt={settings?.avatar?.alt || 'Juan Quiroga'}
+                className="size-28 rounded-full border border-white/15 object-cover shadow-2xl shadow-accent/30"
+              />
+            ) : (
+              <div className="flex size-28 items-center justify-center rounded-full border border-white/15 bg-white/5 shadow-2xl shadow-accent/30">
+                <Film className="size-10 text-white/80" strokeWidth={1.5} />
+              </div>
+            )}
 
             <div className="space-y-3">
-              <h1 className="text-4xl font-bold tracking-tight sm:text-5xl">
-                Juan Quiroga
-              </h1>
-              <p className="font-display text-lg font-medium text-white/85 sm:text-xl">
-                Filmmaker &amp; Editor de Video
-              </p>
+              <h1 className="text-3xl font-bold tracking-tight sm:text-5xl">{heroTitle}</h1>
               <p className="mx-auto max-w-lg text-base leading-relaxed text-ink-muted">
-                Filmmaker, editor de video y diseñador de sonido con prioridad en narrativas
-                visuales.
+                {heroSubtitle}
               </p>
             </div>
 
             <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
               <a
-                href="#proyectos"
+                href={whatsappHref}
+                target={settings?.whatsappNumber ? '_blank' : undefined}
+                rel={settings?.whatsappNumber ? 'noreferrer' : undefined}
                 className="inline-flex items-center gap-2 rounded-full bg-white px-6 py-3 text-sm font-medium text-[#1a1a1a] transition hover:bg-white/90"
               >
                 <MessageCircle className="size-4" />
                 Contactame
               </a>
               <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-4 py-2 text-xs text-ink-muted">
-                <span
-                  className={`size-2 rounded-full ${
-                    isSanityConfigured ? 'bg-emerald-400' : 'bg-amber-400'
-                  }`}
-                />
-                {isSanityConfigured ? 'Sanity conectado' : 'Fase 1 lista · Pendiente CMS'}
+                <span className={`size-2 rounded-full ${statusDotClass}`} />
+                {statusText}
               </span>
             </div>
 
