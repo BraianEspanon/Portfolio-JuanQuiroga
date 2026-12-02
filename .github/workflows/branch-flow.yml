@@ -1,0 +1,35 @@
+name: Validate Branch Flow
+
+on:
+  pull_request:
+    types:
+      - opened
+      - synchronize
+      - reopened
+      - edited
+
+jobs:
+  validate-branch-flow:
+    name: Validate Branch Flow
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Validate source and target branches
+        env:
+          BASE: ${{ github.base_ref }}
+          HEAD: ${{ github.head_ref }}
+        run: |
+          echo "Source branch: $HEAD"
+          echo "Target branch: $BASE"
+
+          # main solo acepta develop
+          if [[ "$BASE" == "main" ]]; then
+            if [[ "$HEAD" == "develop" ]]; then
+              exit 0
+            fi
+
+            echo "::error::Only 'develop' can be merged into 'main'."
+            exit 1
+          fi
+
+          exit 0

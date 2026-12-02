@@ -28,7 +28,7 @@ El sistema sigue un patrón **JAMstack / Headless** desacoplado en tres capas si
        │
        │ (API CDN / GROQ en formato JSON, useCdn: true)
        ▼
-[Frontend React + Vite (One-Page)] ──(Build & Deploy)──► [Vercel / Cloudflare Pages]
+[Frontend React + Vite (One-Page)] ──(Build & Deploy)──► [Cloudflare Pages]
        │
        ▼
 [Usuario Final / Reclutador / Cliente]
@@ -64,9 +64,15 @@ El sistema sigue un patrón **JAMstack / Headless** desacoplado en tres capas si
 ### Streaming de Video Largo
 * **YouTube (Oculto / Público) o Vimeo:** Alojamiento recomendado para cortometrajes y documentales (streaming adaptativo sin cortes en 4G/mobile y cero consumo de ancho de banda propio). Reemplaza los actuales enlaces `/preview` de Google Drive.
 
-### Infraestructura y Despliegue
-* **Control de Versiones:** Git + GitHub.
-* **Hosting & CI/CD:** Vercel o Cloudflare Pages (despliegue automático ante cada `push` a `main` + SSL gratuito).
+### Infraestructura, Ramas y CI/CD
+* **Control de Versiones:** Git + GitHub con flujo de integración intermedia:
+  * `main`: **Producción** (despliegue automático al sitio público en Cloudflare Pages).
+  * `develop`: **Integración / Staging** (despliegue automático a URL fija de preview `develop.<proyecto>.pages.dev` para validar varias funcionalidades juntas con el cliente antes de pasar a producción).
+  * `feat/*` y `fix/*`: ramas cortas creadas desde `develop` que se integran mediante Pull Request hacia `develop`.
+* **CI Automático (GitHub Actions):**
+  * `.github/workflows/ci.yml`: ejecuta `npm ci`, `typecheck`, `lint`, `test` (Vitest) y `build` en cada `push` y Pull Request hacia `develop` y `main`.
+  * `.github/workflows/branch-flow.yml`: valida que los Pull Requests hacia `main` provengan únicamente de `develop`.
+* **Hosting & CD:** Cloudflare Pages (despliegue continuo por rama, SSL gratuito, ancho de banda ilimitado y uso comercial permitido).
 
 ---
 
@@ -159,7 +165,7 @@ La principal debilidad del sitio actual en Carrd es la reproducción de video en
 
 ## 7. Fases de Implementación Sugeridas
 
-* **Fase 1 (Setup):** Inicializar proyecto con Vite + React + TypeScript + Tailwind. Configurar repositorio en GitHub y despliegue inicial en Vercel o Cloudflare Pages.
+* **Fase 1 (Setup):** Inicializar proyecto con Vite + React + TypeScript + Tailwind. Configurar repositorio en GitHub y despliegue inicial en Cloudflare Pages.
 * **Fase 2 (CMS & Contenido):** Crear proyecto en Sanity.io, configurar los esquemas (`project`, `service`, `siteSettings`) con `@sanity/orderable-document-list`, desplegar `studio/` y migrar el contenido actual de Juan (exportando los Reels en MP4 web y subiendo los dos cortos a YouTube Oculto).
 * **Fase 3 (UI & Reproducción):** Maquetar las secciones (`Hero`, `ReelsGrid`, `ShortFilms`, `Services`, `ArchiveCTA`, `Footer`) consumiendo Sanity con `useCdn: true`, e implementar `ProjectCard`, `VideoModal` y `MediaPlayer` unificado (`<video>` nativo + embebido YouTube/Vimeo).
 * **Fase 4 (Pulido & Pruebas Mobile):** Sumar animaciones sutiles con Framer Motion, configurar OpenGraph/favicon, probar la reproducción con audio y pantalla completa en iOS Safari y Android Chrome, y capacitar a Juan en Sanity Studio.

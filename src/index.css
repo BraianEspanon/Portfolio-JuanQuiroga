@@ -1,0 +1,37 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+
+  /* Paleta inspirada en el Carrd de Juan Quiroga */
+  --color-surface: #1a1a1a;
+  --color-surface-elevated: #222222;
+  --color-accent: #1f4080;
+  --color-accent-bright: #2e5cb8;
+  --color-ink-muted: #b3b9c5;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    background-color: var(--color-surface);
+    color: #ffffff;
+    font-family: var(--font-sans);
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
+  }
+}
+
+/* Fondo cinematográfico radial inspirado en el Carrd original */
+.bg-portfolio-backdrop {
+  background-color: var(--color-surface);
+  background-image:
+    radial-gradient(88% 42% at 50% 0%, rgba(31, 64, 128, 0.72) 0%, rgba(26, 26, 26, 0) 100%),
+    linear-gradient(180deg, #1a1a1a 0%, #161616 100%);
+}
