@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import type { Project } from '@/types/portfolio';
 import { Container } from '@/components/layout/Container';
-import { ProjectCard } from '@/components/media/ProjectCard';
+import { ReelRowCarousel } from '@/components/media/ReelRowCarousel';
 import { groupReels } from '@/lib/reelGrouping';
 
 interface ReelsGridProps {
@@ -39,17 +39,7 @@ export function ReelsGrid({ reels, onSelectProject }: ReelsGridProps) {
                 </div>
               )}
 
-              {/* Flex centrado para evitar huecos asimétricos cuando la cantidad no es múltiplo de 3 */}
-              <div className="flex flex-wrap justify-center gap-4 sm:gap-6">
-                {section.reels.map((project, index) => (
-                  <div
-                    key={project._id}
-                    className="w-[calc(50%-0.5rem)] sm:w-[210px] md:w-[235px]"
-                  >
-                    <ProjectCard project={project} onSelect={onSelectProject} index={index} />
-                  </div>
-                ))}
-              </div>
+              <ReelRowCarousel reels={section.reels} onSelectProject={onSelectProject} />
             </div>
           ))}
         </div>

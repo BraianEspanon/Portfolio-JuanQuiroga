@@ -1,16 +1,106 @@
-import { useEffect } from 'react';
-import { X } from 'lucide-react';
+import { useCallback, useEffect, useState } from 'react';
+import { ChevronLeft, ChevronRight, X } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import type { Project } from '@/types/portfolio';
+import { getCarouselNeighbors } from '@/lib/carouselUtils';
+import { getOptimizedImageUrl } from '@/lib/sanityImage';
 import { MediaPlayer } from './MediaPlayer';
 
 interface VideoModalProps {
   project: Project | null;
+  projects: Project[];
+  onSelect: (project: Project) => void;
   onClose: () => void;
 }
 
-export function VideoModal({ project, onClose }: VideoModalProps) {
-  // Cierre con Escape y bloqueo de scroll del documento mientras el modal está abierto
+interface CoverflowSideCardProps {
+  project: Project;
+  side: 'left' | 'right';
+  onClick: () => void;
+}
+
+function CoverflowSideCard({ project, side, onClick }: CoverflowSideCardProps) {
+  const thumbUrl = getOptimizedImageUrl(project.thumbnail, 480, 78);
+  const isLeft = side === 'left';
+
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-label={`Ver ${isLeft ? 'anterior' : 'siguiente'}: ${project.title}`}
+      style={{
+        transform: isLeft
+          ? 'perspective(1100px) rotateY(15deg)'
+          : 'perspective(1100px) rotateY(-15deg)',
+      }}
+      className={`group relative z-10 hidden h-[min(62dvh,590px)] aspect-[9/16] shrink-0 cursor-pointer overflow-hidden rounded-2xl border border-white/10 bg-surface-elevated shadow-2xl shadow-black/75 brightness-[0.45] transition-all duration-300 hover:z-15 hover:border-white/30 hover:brightness-75 focus-visible:brightness-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white md:block ${
+        isLeft ? '-mr-10 hover:-translate-x-2 xl:-mr-12' : '-ml-10 hover:translate-x-2 xl:-ml-12'
+      }`}
+    >
+      {thumbUrl ? (
+        <img
+          src={thumbUrl}
+          alt={project.thumbnail.alt || project.title}
+          loading="lazy"
+          decoding="async"
+          className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
+        />
+      ) : (
+        <div className="flex h-full w-full items-center justify-center bg-surface-elevated text-xs text-ink-muted">
+          Sin portada
+        </div>
+      )}
+
+      {/* Sombra direccional hacia el centro para dar profundidad real detrás del video activo */}
+      <div
+        aria-hidden="true"
+        className={`pointer-events-none absolute inset-0 ${
+          isLeft
+            ? 'bg-gradient-to-r from-black/30 via-black/25 to-black/80'
+            : 'bg-gradient-to-l from-black/30 via-black/25 to-black/80'
+        }`}
+      />
+
+      {/* Título discreto visible al pasar el cursor */}
+      <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/90 via-black/50 to-transparent px-3 pt-8 pb-3 text-center opacity-0 transition duration-200 group-hover:opacity-100">
+        <p className="line-clamp-2 font-display text-xs font-medium text-white/95">
+          {project.title}
+        </p>
+      </div>
+    </button>
+  );
+}
+
+export function VideoModal({ project, projects, onSelect, onClose }: VideoModalProps) {
+  const [direction, setDirection] = useState<1 | -1>(1);
+  const { currentIndex, total, prev, next, leftPeek, rightPeek } = getCarouselNeighbors(
+    projects,
+    project?._id ?? null,
+  );
+  const hasNavigation = Boolean(prev && next && total > 1);
+  const isReel = project?.category === 'reel';
+
+  const handlePrev = useCallback(() => {
+    if (!prev) return;
+    setDirection(-1);
+    onSelect(prev);
+  }, [prev, onSelect]);
+
+  const handleNext = useCallback(() => {
+    if (!next) return;
+    setDirection(1);
+    onSelect(next);
+  }, [next, onSelect]);
+
+  const handleJumpTo = useCallback(
+    (target: Project, targetIndex: number) => {
+      if (targetIndex === currentIndex) return;
+      setDirection(targetIndex > currentIndex ? 1 : -1);
+      onSelect(target);
+    },
+    [currentIndex, onSelect],
+  );
+
   useEffect(() => {
     if (!project) return;
 
@@ -20,6 +110,12 @@ export function VideoModal({ project, onClose }: VideoModalProps) {
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
         onClose();
+      } else if (event.key === 'ArrowLeft') {
+        event.preventDefault();
+        handlePrev();
+      } else if (event.key === 'ArrowRight') {
+        event.preventDefault();
+        handleNext();
       }
     };
 
@@ -28,9 +124,7 @@ export function VideoModal({ project, onClose }: VideoModalProps) {
       document.body.style.overflow = previousOverflow;
       window.removeEventListener('keydown', handleKeyDown);
     };
-  }, [project, onClose]);
-
-  const isReel = project?.category === 'reel';
+  }, [project, onClose, handlePrev, handleNext]);
 
   return (
     <AnimatePresence>
@@ -45,49 +139,151 @@ export function VideoModal({ project, onClose }: VideoModalProps) {
           exit={{ opacity: 0 }}
           transition={{ duration: 0.2 }}
           onClick={onClose}
-          className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-black/90 p-3 backdrop-blur-md sm:p-6"
+          className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-black/92 p-3 backdrop-blur-md sm:p-6"
         >
-          {/* Botón cerrar siempre accesible con el pulgar en mobile */}
+          {/* Botón cerrar */}
           <button
             type="button"
             onClick={onClose}
             aria-label="Cerrar reproductor"
-            className="fixed top-4 right-4 z-10 flex size-11 cursor-pointer items-center justify-center rounded-full border border-white/20 bg-white/10 text-white backdrop-blur-md transition hover:bg-white/25 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white sm:top-6 sm:right-6"
+            className="fixed top-4 right-4 z-30 flex size-11 cursor-pointer items-center justify-center rounded-full border border-white/20 bg-white/10 text-white backdrop-blur-md transition hover:bg-white/25 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white sm:top-6 sm:right-6"
           >
             <X className="size-5" />
           </button>
 
-          {/* Contenedor del reproductor adaptado a 9:16 (Reels) o 16:9 (Cortometrajes) */}
-          <motion.div
-            key={project._id}
-            initial={{ opacity: 0, scale: 0.96, y: 8 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.96, y: 8 }}
-            transition={{ duration: 0.22, ease: 'easeOut' }}
+          {/* Contenedor principal Coverflow unido */}
+          <div
             onClick={(event) => event.stopPropagation()}
-            className={`flex flex-col items-center ${
-              isReel ? 'w-auto max-w-[92vw]' : 'w-full max-w-4xl'
-            }`}
+            className="flex w-full max-w-6xl flex-col items-center"
           >
-            <div
-              className={`overflow-hidden rounded-2xl border border-white/15 bg-black shadow-2xl shadow-black/80 ${
-                isReel
-                  ? 'h-[min(78dvh,760px)] aspect-[9/16] max-w-[92vw]'
-                  : 'aspect-video w-full max-h-[78dvh]'
-              }`}
-            >
-              <MediaPlayer project={project} />
-            </div>
+            <div className="flex w-full items-center justify-center gap-3 sm:gap-5">
+              {/* Flecha izquierda por fuera del deck */}
+              {hasNavigation && (
+                <button
+                  type="button"
+                  onClick={handlePrev}
+                  aria-label="Video anterior"
+                  className="z-30 hidden size-11 shrink-0 cursor-pointer items-center justify-center rounded-full border border-white/15 bg-white/10 text-white backdrop-blur-md transition hover:scale-105 hover:border-white/35 hover:bg-white/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white sm:flex"
+                >
+                  <ChevronLeft className="size-5" />
+                </button>
+              )}
 
-            <div className="mt-3.5 max-w-xl px-2 text-center">
-              <h2 className="font-display text-base font-semibold text-white sm:text-lg">
-                {project.title}
-              </h2>
-              {project.role && (
-                <p className="mt-0.5 text-xs text-ink-muted sm:text-sm">{project.role}</p>
+              {/* Deck unido: tarjeta izquierda + video central en primer plano + tarjeta derecha */}
+              <div
+                className={`flex items-center justify-center ${
+                  isReel ? 'w-auto' : 'w-full max-w-4xl'
+                }`}
+              >
+                {isReel && leftPeek && (
+                  <CoverflowSideCard project={leftPeek} side="left" onClick={handlePrev} />
+                )}
+
+                <AnimatePresence mode="wait" initial={false}>
+                  <motion.div
+                    key={project._id}
+                    initial={{ opacity: 0, x: direction * 22, scale: 0.97 }}
+                    animate={{ opacity: 1, x: 0, scale: 1 }}
+                    exit={{ opacity: 0, x: direction * -22, scale: 0.97 }}
+                    transition={{ duration: 0.2, ease: 'easeOut' }}
+                    className={`relative z-20 overflow-hidden rounded-2xl bg-black ring-1 ring-white/20 shadow-[0_24px_80px_rgba(0,0,0,0.9)] ${
+                      isReel
+                        ? 'h-[min(74dvh,720px)] aspect-[9/16] max-w-[92vw]'
+                        : 'aspect-video w-full max-h-[74dvh]'
+                    }`}
+                  >
+                    <MediaPlayer project={project} />
+                  </motion.div>
+                </AnimatePresence>
+
+                {isReel && rightPeek && (
+                  <CoverflowSideCard project={rightPeek} side="right" onClick={handleNext} />
+                )}
+              </div>
+
+              {/* Flecha derecha por fuera del deck */}
+              {hasNavigation && (
+                <button
+                  type="button"
+                  onClick={handleNext}
+                  aria-label="Video siguiente"
+                  className="z-30 hidden size-11 shrink-0 cursor-pointer items-center justify-center rounded-full border border-white/15 bg-white/10 text-white backdrop-blur-md transition hover:scale-105 hover:border-white/35 hover:bg-white/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white sm:flex"
+                >
+                  <ChevronRight className="size-5" />
+                </button>
               )}
             </div>
-          </motion.div>
+
+            {/* Pie unificado: título + controles mobile + puntos interactivos */}
+            <div className="mt-4 flex w-full max-w-md flex-col items-center gap-3 px-2">
+              <div className="flex w-full items-center justify-between gap-3">
+                {hasNavigation ? (
+                  <button
+                    type="button"
+                    onClick={handlePrev}
+                    aria-label="Video anterior"
+                    className="flex size-10 shrink-0 cursor-pointer items-center justify-center rounded-full border border-white/15 bg-white/10 text-white transition active:scale-95 sm:hidden"
+                  >
+                    <ChevronLeft className="size-5" />
+                  </button>
+                ) : (
+                  <span className="size-10 shrink-0 sm:hidden" aria-hidden="true" />
+                )}
+
+                <div className="min-w-0 flex-1 text-center">
+                  <h2 className="truncate font-display text-base font-semibold text-white sm:text-lg">
+                    {project.title}
+                  </h2>
+                  {(project.role || project.reelGroup?.title) && (
+                    <p className="mt-0.5 text-xs text-ink-muted sm:text-sm">
+                      {project.role || project.reelGroup?.title}
+                    </p>
+                  )}
+                </div>
+
+                {hasNavigation ? (
+                  <button
+                    type="button"
+                    onClick={handleNext}
+                    aria-label="Video siguiente"
+                    className="flex size-10 shrink-0 cursor-pointer items-center justify-center rounded-full border border-white/15 bg-white/10 text-white transition active:scale-95 sm:hidden"
+                  >
+                    <ChevronRight className="size-5" />
+                  </button>
+                ) : (
+                  <span className="size-10 shrink-0 sm:hidden" aria-hidden="true" />
+                )}
+              </div>
+
+              {/* Indicadores interactivos de posición (dots) */}
+              {hasNavigation && (
+                <div
+                  role="tablist"
+                  aria-label="Seleccionar video"
+                  className="flex flex-wrap items-center justify-center gap-1.5"
+                >
+                  {projects.map((item, index) => {
+                    const isActive = index === currentIndex;
+                    return (
+                      <button
+                        key={item._id}
+                        type="button"
+                        role="tab"
+                        aria-selected={isActive}
+                        aria-label={`Ir a ${item.title} (${index + 1} de ${total})`}
+                        onClick={() => handleJumpTo(item, index)}
+                        className={`h-2 cursor-pointer rounded-full transition-all duration-200 ${
+                          isActive
+                            ? 'w-6 bg-white'
+                            : 'w-2 bg-white/30 hover:bg-white/60'
+                        }`}
+                      />
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+          </div>
         </motion.div>
       )}
     </AnimatePresence>

@@ -8,6 +8,7 @@ import { VideoModal } from '@/components/media/VideoModal';
 import { PortfolioSkeleton } from '@/components/ui/PortfolioSkeleton';
 import { SectionDivider } from '@/components/ui/SectionDivider';
 import { usePortfolioData } from '@/hooks/usePortfolioData';
+import { groupReels } from '@/lib/reelGrouping';
 import { ArchiveCTA } from '@/sections/ArchiveCTA';
 import { Hero } from '@/sections/Hero';
 import { ReelsGrid } from '@/sections/ReelsGrid';
@@ -36,6 +37,16 @@ export default function App() {
 
     return { reels: groupedReels, shortFilms: groupedShortFilms };
   }, [data.projects]);
+
+  const orderedReels = useMemo(
+    () => groupReels(reels).flatMap((section) => section.reels),
+    [reels],
+  );
+
+  const modalProjects = useMemo(() => {
+    if (!selectedProject) return [];
+    return selectedProject.category === 'shortfilm' ? shortFilms : orderedReels;
+  }, [selectedProject, shortFilms, orderedReels]);
 
   const settings = data.siteSettings;
   const hasReels = reels.length > 0;
@@ -142,7 +153,12 @@ export default function App() {
         </>
       )}
 
-      <VideoModal project={selectedProject} onClose={handleCloseModal} />
+      <VideoModal
+        project={selectedProject}
+        projects={modalProjects}
+        onSelect={setSelectedProject}
+        onClose={handleCloseModal}
+      />
     </div>
   );
 }
