@@ -7,9 +7,15 @@ interface ProjectCardProps {
   project: Project;
   onSelect: (project: Project) => void;
   index?: number;
+  animateEntrance?: boolean;
 }
 
-export function ProjectCard({ project, onSelect, index = 0 }: ProjectCardProps) {
+export function ProjectCard({
+  project,
+  onSelect,
+  index = 0,
+  animateEntrance = true,
+}: ProjectCardProps) {
   const isReel = project.category === 'reel';
   const imageWidth = isReel ? 600 : 1280;
   const imageSrc = getOptimizedImageUrl(project.thumbnail, imageWidth, 84);
@@ -19,14 +25,8 @@ export function ProjectCard({ project, onSelect, index = 0 }: ProjectCardProps) 
       ? `${imageSrcSmall} ${isReel ? '360w' : '720w'}, ${imageSrc} ${imageWidth}w`
       : undefined;
 
-  return (
-    <motion.article
-      initial={{ opacity: 0, y: 18 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.2 }}
-      transition={{ duration: 0.4, delay: Math.min(index * 0.06, 0.24), ease: 'easeOut' }}
-      className="group flex flex-col"
-    >
+  const content = (
+    <>
       <button
         type="button"
         onClick={() => onSelect(project)}
@@ -87,6 +87,22 @@ export function ProjectCard({ project, onSelect, index = 0 }: ProjectCardProps) 
           {project.title}
         </h3>
       </div>
+    </>
+  );
+
+  if (!animateEntrance) {
+    return <article className="group flex flex-col">{content}</article>;
+  }
+
+  return (
+    <motion.article
+      initial={{ opacity: 0, y: 18 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: 0.2 }}
+      transition={{ duration: 0.4, delay: Math.min(index * 0.06, 0.24), ease: 'easeOut' }}
+      className="group flex flex-col"
+    >
+      {content}
     </motion.article>
   );
 }
