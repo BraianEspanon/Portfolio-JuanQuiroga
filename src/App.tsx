@@ -1,102 +1,148 @@
-import { motion } from 'motion/react';
-import { ChevronDown, Film, MessageCircle } from 'lucide-react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { AlertTriangle, RefreshCw } from 'lucide-react';
+import type { Project } from '@/types/portfolio';
+import { AnimatedBackdrop } from '@/components/layout/AnimatedBackdrop';
 import { Container } from '@/components/layout/Container';
+import { Footer } from '@/components/layout/Footer';
+import { VideoModal } from '@/components/media/VideoModal';
+import { PortfolioSkeleton } from '@/components/ui/PortfolioSkeleton';
+import { SectionDivider } from '@/components/ui/SectionDivider';
 import { usePortfolioData } from '@/hooks/usePortfolioData';
-import { getOptimizedImageUrl } from '@/lib/sanityImage';
-import { buildWhatsAppUrl } from '@/lib/videoUtils';
+import { ArchiveCTA } from '@/sections/ArchiveCTA';
+import { Hero } from '@/sections/Hero';
+import { ReelsGrid } from '@/sections/ReelsGrid';
+import { Services } from '@/sections/Services';
+import { ShortFilms } from '@/sections/ShortFilms';
 
 export default function App() {
   const { data, loading, error, isConfigured } = usePortfolioData();
+  const [selectedProject, setSelectedProject] = useState<Project | null>(null);
+
+  const handleCloseModal = useCallback(() => {
+    setSelectedProject(null);
+  }, []);
+
+  const { reels, shortFilms } = useMemo(() => {
+    const groupedReels: Project[] = [];
+    const groupedShortFilms: Project[] = [];
+
+    for (const project of data.projects) {
+      if (project.category === 'shortfilm') {
+        groupedShortFilms.push(project);
+      } else {
+        groupedReels.push(project);
+      }
+    }
+
+    return { reels: groupedReels, shortFilms: groupedShortFilms };
+  }, [data.projects]);
+
   const settings = data.siteSettings;
-  const avatarUrl = getOptimizedImageUrl(settings?.avatar, 320);
+  const hasReels = reels.length > 0;
+  const hasShortFilms = shortFilms.length > 0;
+  const hasServices = data.services.length > 0 || Boolean(settings?.whatsappNumber);
+  const hasArchive = Boolean(settings?.archiveUrl);
+  const hasAnyContent = hasReels || hasShortFilms || hasServices || hasArchive;
 
-  const heroTitle = settings?.heroTitle || 'Juan Quiroga - Filmmaker & Editor de Video';
-  const heroSubtitle =
-    settings?.heroSubtitle ||
-    'Filmmaker, editor de video y diseñador de sonido con prioridad en narrativas visuales.';
+  const scrollTargetId = hasReels
+    ? 'reels'
+    : hasShortFilms
+      ? 'cortometrajes'
+      : hasServices
+        ? 'servicios'
+        : 'footer';
 
-  const whatsappHref = settings?.whatsappNumber
-    ? buildWhatsAppUrl(settings.whatsappNumber)
-    : '#proyectos';
+  // Sincroniza título y meta description con lo publicado en Sanity
+  useEffect(() => {
+    if (settings?.heroTitle) {
+      document.title = settings.heroTitle;
+    }
 
-  const statusText = !isConfigured
-    ? 'Sanity sin configurar (.env.local)'
-    : loading
-      ? 'Conectando con Sanity...'
-      : error
-        ? 'Error de conexión con Sanity'
-        : `Sanity conectado · ${data.projects.length} proyectos · ${data.services.length} servicios`;
-
-  const statusDotClass = !isConfigured
-    ? 'bg-amber-400'
-    : error
-      ? 'bg-rose-400'
-      : loading
-        ? 'bg-sky-400 animate-pulse'
-        : 'bg-emerald-400';
+    const description = settings?.seo?.metaDescription || settings?.heroSubtitle;
+    if (description) {
+      const metaTag = document.querySelector('meta[name="description"]');
+      if (metaTag) {
+        metaTag.setAttribute('content', description);
+      }
+    }
+  }, [settings]);
 
   return (
-    <div className="bg-portfolio-backdrop min-h-screen text-white">
-      <main className="flex min-h-screen flex-col justify-center py-20">
-        <Container className="flex flex-col items-center text-center">
-          <motion.div
-            initial={{ opacity: 0, y: 14 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.45, ease: 'easeOut' }}
-            className="flex max-w-2xl flex-col items-center gap-6"
-          >
-            {avatarUrl ? (
-              <img
-                src={avatarUrl}
-                alt={settings?.avatar?.alt || 'Juan Quiroga'}
-                className="size-28 rounded-full border border-white/15 object-cover shadow-2xl shadow-accent/30"
-              />
-            ) : (
-              <div className="flex size-28 items-center justify-center rounded-full border border-white/15 bg-white/5 shadow-2xl shadow-accent/30">
-                <Film className="size-10 text-white/80" strokeWidth={1.5} />
-              </div>
+    <div className="relative isolate min-h-screen text-white">
+      <AnimatedBackdrop />
+      {loading ? (
+        <PortfolioSkeleton />
+      ) : (
+        <>
+          <Hero settings={settings} scrollTargetId={scrollTargetId} />
+
+          <main className="pb-6">
+            {error && (
+              <Container className="mb-10">
+                <div
+                  role="alert"
+                  className="mx-auto flex max-w-xl flex-col items-center gap-3 rounded-2xl border border-amber-400/25 bg-amber-400/10 px-5 py-4 text-center text-sm text-amber-100 sm:flex-row sm:justify-between sm:text-left"
+                >
+                  <div className="flex items-center gap-2.5">
+                    <AlertTriangle className="size-4 shrink-0 text-amber-300" />
+                    <span>No se pudo cargar el contenido desde Sanity.</span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => window.location.reload()}
+                    className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-amber-300/30 bg-amber-300/15 px-3.5 py-1.5 text-xs font-medium text-amber-100 transition hover:bg-amber-300/25"
+                  >
+                    <RefreshCw className="size-3.5" />
+                    Reintentar
+                  </button>
+                </div>
+              </Container>
             )}
 
-            <div className="space-y-3">
-              <h1 className="text-3xl font-bold tracking-tight sm:text-5xl">{heroTitle}</h1>
-              <p className="mx-auto max-w-lg text-base leading-relaxed text-ink-muted">
-                {heroSubtitle}
-              </p>
-            </div>
+            {!error && !hasAnyContent && (
+              <Container className="py-10">
+                <div className="mx-auto max-w-lg rounded-2xl border border-white/10 bg-white/[0.03] px-6 py-8 text-center">
+                  <p className="font-display text-base font-semibold text-white">
+                    {isConfigured
+                      ? 'Todavía no hay contenido publicado en este entorno.'
+                      : 'Sanity CMS aún no está configurado en las variables de entorno.'}
+                  </p>
+                  <p className="mt-2 text-sm text-ink-muted">
+                    {isConfigured
+                      ? 'Publicá proyectos, servicios y la configuración global desde Sanity Studio para verlos aquí.'
+                      : 'Configurá VITE_SANITY_PROJECT_ID y VITE_SANITY_DATASET para conectar el contenido.'}
+                  </p>
+                </div>
+              </Container>
+            )}
 
-            <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
-              <a
-                href={whatsappHref}
-                target={settings?.whatsappNumber ? '_blank' : undefined}
-                rel={settings?.whatsappNumber ? 'noreferrer' : undefined}
-                className="inline-flex items-center gap-2 rounded-full bg-white px-6 py-3 text-sm font-medium text-[#1a1a1a] transition hover:bg-white/90"
-              >
-                <MessageCircle className="size-4" />
-                Contactame
-              </a>
-              <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-4 py-2 text-xs text-ink-muted">
-                <span className={`size-2 rounded-full ${statusDotClass}`} />
-                {statusText}
-              </span>
-            </div>
+            {hasReels && <ReelsGrid reels={reels} onSelectProject={setSelectedProject} />}
 
-            <a
-              href="#proyectos"
-              aria-label="Ir a proyectos"
-              className="mt-8 inline-flex size-10 items-center justify-center rounded-full text-white/60 transition hover:text-white"
-            >
-              <ChevronDown className="size-6" />
-            </a>
-          </motion.div>
-        </Container>
-      </main>
+            {hasReels && (hasShortFilms || hasServices || hasArchive) && <SectionDivider />}
 
-      <footer
-        id="proyectos"
-        className="border-t border-white/10 py-8 text-center text-xs text-ink-muted"
-      >
-        <Container>© {new Date().getFullYear()} Juan Quiroga. All rights reserved.</Container>
-      </footer>
+            {hasShortFilms && (
+              <ShortFilms shortFilms={shortFilms} onSelectProject={setSelectedProject} />
+            )}
+
+            {hasShortFilms && (hasServices || hasArchive) && <SectionDivider />}
+
+            {hasServices && (
+              <Services services={data.services} whatsappNumber={settings?.whatsappNumber} />
+            )}
+
+            {hasServices && hasArchive && <SectionDivider />}
+
+            {hasArchive && <ArchiveCTA archiveUrl={settings?.archiveUrl} />}
+          </main>
+
+          <div id="footer">
+            {hasAnyContent && <SectionDivider />}
+            <Footer settings={settings} />
+          </div>
+        </>
+      )}
+
+      <VideoModal project={selectedProject} onClose={handleCloseModal} />
     </div>
   );
 }

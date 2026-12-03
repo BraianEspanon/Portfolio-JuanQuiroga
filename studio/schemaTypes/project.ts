@@ -41,6 +41,15 @@ export const project = defineType({
       validation: (rule) => rule.required(),
     }),
     defineField({
+      name: 'reelGroup',
+      title: 'Grupo de Reels (opcional)',
+      type: 'reference',
+      to: [{ type: 'reelGroup' }],
+      hidden: ({ document }) => document?.category !== 'reel',
+      description:
+        'Opcional. Agrupa este Reel en su propia fila junto con otros del mismo grupo (ej. "VexyHost").',
+    }),
+    defineField({
       name: 'role',
       title: 'Rol desempeñado',
       type: 'string',
@@ -91,11 +100,13 @@ export const project = defineType({
       title: 'title',
       category: 'category',
       role: 'role',
+      groupTitle: 'reelGroup.title',
       media: 'thumbnail',
     },
-    prepare({ title, category, role, media }) {
+    prepare({ title, category, role, groupTitle, media }) {
       const categoryLabel = category === 'shortfilm' ? 'Cortometraje (16:9)' : 'Reel (9:16)';
-      const subtitle = role ? `${categoryLabel} · ${role}` : categoryLabel;
+      const extra = category === 'shortfilm' ? role : groupTitle || role;
+      const subtitle = extra ? `${categoryLabel} · ${extra}` : categoryLabel;
       return {
         title: title || 'Proyecto sin título',
         subtitle,
