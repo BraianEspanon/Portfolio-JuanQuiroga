@@ -6,7 +6,7 @@
 
   /* Paleta inspirada en el Carrd de Juan Quiroga */
   --color-surface: #1a1a1a;
-  --color-surface-elevated: #222222;
+  --color-surface-elevated: #222226;
   --color-accent: #1f4080;
   --color-accent-bright: #2e5cb8;
   --color-ink-muted: #b3b9c5;
@@ -28,10 +28,21 @@
   }
 }
 
-/* Fondo cinematográfico radial inspirado en el Carrd original */
-.bg-portfolio-backdrop {
-  background-color: var(--color-surface);
-  background-image:
-    radial-gradient(88% 42% at 50% 0%, rgba(31, 64, 128, 0.72) 0%, rgba(26, 26, 26, 0) 100%),
-    linear-gradient(180deg, #1a1a1a 0%, #161616 100%);
+/* Halo radial azul -> carbón inspirado en juanquiroga.carrd.co */
+.bg-carrd-glow {
+  background-image: radial-gradient(
+    88% 54% at 50% 50%,
+    rgba(31, 64, 128, 0.92) 0%,
+    rgba(26, 26, 26, 0.96) 100%
+  );
+}
+
+.bg-carrd-vignette {
+  background-image: linear-gradient(
+    180deg,
+    rgba(20, 20, 22, 0.42) 0%,
+    transparent 20%,
+    transparent 80%,
+    rgba(20, 20, 22, 0.55) 100%
+  );
 }

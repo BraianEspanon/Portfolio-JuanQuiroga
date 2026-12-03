@@ -87,19 +87,27 @@ El contenido dinámico en Sanity se reduce estrictamente a lo que el portfolio n
 | `title` | `string` | Nombre del proyecto (ej. *"Reel de VexyHost"*, *"Cortometraje Vox Carnis"*). |
 | `category` | `string` | `'reel'` (vertical `9:16`) \| `'shortfilm'` (horizontal `16:9`). Define automáticamente en qué sección se muestra y la proporción del modal/tarjeta. |
 | `role` | `string` | *(Opcional)* Rol desempeñado (ej. *"Montajista"*, *"Director de Sonido - Asistente de Montaje"*). Usado principalmente en cortometrajes. |
+| `reelGroup` | `reference` | *(Opcional, solo en Reels)* Referencia a `reelGroup` para agrupar Reels en su propia fila (con título visible u oculto). |
 | `thumbnail` | `image` | Portada nítida con *hotspot* habilitado (servida por Sanity CDN en WebP/AVIF). |
 | `videoFile` | `file` | *(Opcional)* MP4/WebM liviano subido directo en Sanity para **Reels** con reproductor nativo `<video>` limpio. |
 | `externalVideoUrl` | `url` | *(Opcional)* URL de **YouTube o Vimeo** para **Cortometrajes** y videos largos. *(Validación en Sanity: debe completarse al menos `videoFile` o `externalVideoUrl`).* |
 | `orderRank` | `string` | Gestionado por `@sanity/orderable-document-list` para ordenar proyectos arrastrando y soltando. |
 
-### B. `service` (Servicios Ofrecidos)
+### B. `reelGroup` (Grupos de Reels - Opcional)
+| Campo | Tipo | Descripción |
+| :--- | :--- | :--- |
+| `title` | `string` | Nombre del grupo/serie (ej. *"VexyHost"*, *"Marcas & Eventos"*). |
+| `showTitle` | `boolean` | Si está activo, muestra un subtítulo sutil sobre la fila del grupo; si está apagado, mantiene solo la separación visual sin texto. |
+| `orderRank` | `string` | Ordenamiento *drag & drop* entre grupos vía `@sanity/orderable-document-list`. |
+
+### C. `service` (Servicios Ofrecidos)
 | Campo | Tipo | Descripción |
 | :--- | :--- | :--- |
 | `title` | `string` | Nombre del servicio (ej. *"Contenido de alto impacto para redes sociales"*, *"Edición y postproducción"*). |
 | `description` | `text` | *(Opcional)* Breve bajada de 1 línea si el diseño incluye detalle por servicio. |
 | `orderRank` | `string` | Ordenamiento *drag & drop* vía `@sanity/orderable-document-list`. |
 
-### C. `siteSettings` (Configuración Global - Singleton)
+### D. `siteSettings` (Configuración Global - Singleton)
 | Campo | Tipo | Descripción |
 | :--- | :--- | :--- |
 | `avatar` | `image` | Foto de perfil circular para el Hero. |

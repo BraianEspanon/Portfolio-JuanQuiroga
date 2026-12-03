@@ -21,11 +21,19 @@ export interface SanityImageAsset {
   alt?: string;
 }
 
+export interface ReelGroup {
+  _id: string;
+  title: string;
+  showTitle?: boolean;
+  orderRank?: string;
+}
+
 export interface Project {
   _id: string;
   title: string;
   category: ProjectCategory;
   role?: string;
+  reelGroup?: ReelGroup | null;
   thumbnail: SanityImageAsset;
   /** URL directa de MP4/WebM alojado en Sanity CDN (o R2 en el futuro) */
   videoFileUrl?: string;

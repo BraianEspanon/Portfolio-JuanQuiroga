@@ -11,6 +11,12 @@ export const PORTFOLIO_DATA_QUERY = /* groq */ `{
     title,
     category,
     role,
+    reelGroup-> {
+      _id,
+      title,
+      showTitle,
+      orderRank
+    },
     thumbnail,
     "videoFileUrl": videoFile.asset->url,
     externalVideoUrl,
