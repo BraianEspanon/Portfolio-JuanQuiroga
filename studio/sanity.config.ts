@@ -30,6 +30,12 @@ const structure: StructureResolver = (S, context) =>
         context,
       }),
       orderableDocumentListDeskItem({
+        type: 'reelGroup',
+        title: 'Grupos de Reels',
+        S,
+        context,
+      }),
+      orderableDocumentListDeskItem({
         type: 'service',
         title: 'Servicios',
         S,
