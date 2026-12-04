@@ -39,7 +39,11 @@ export function ReelsGrid({ reels, onSelectProject }: ReelsGridProps) {
                 </div>
               )}
 
-              <ReelRowCarousel reels={section.reels} onSelectProject={onSelectProject} />
+              <ReelRowCarousel
+                reels={section.reels}
+                onSelectProject={onSelectProject}
+                hasSectionHeading={Boolean(section.title)}
+              />
             </div>
           ))}
         </div>

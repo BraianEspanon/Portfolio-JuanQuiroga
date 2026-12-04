@@ -8,6 +8,8 @@ interface ProjectCardProps {
   onSelect: (project: Project) => void;
   index?: number;
   animateEntrance?: boolean;
+  titleAs?: 'h3' | 'h4' | 'p';
+  isDecorativeClone?: boolean;
 }
 
 export function ProjectCard({
@@ -15,8 +17,11 @@ export function ProjectCard({
   onSelect,
   index = 0,
   animateEntrance = true,
+  titleAs = 'h3',
+  isDecorativeClone = false,
 }: ProjectCardProps) {
   const isReel = project.category === 'reel';
+  const TitleTag = isDecorativeClone ? 'p' : titleAs;
   const imageWidth = isReel ? 600 : 1280;
   const imageSrc = getOptimizedImageUrl(project.thumbnail, imageWidth, 84);
   const imageSrcSmall = getOptimizedImageUrl(project.thumbnail, isReel ? 360 : 720, 80);
@@ -30,6 +35,7 @@ export function ProjectCard({
       <button
         type="button"
         onClick={() => onSelect(project)}
+        tabIndex={isDecorativeClone ? -1 : undefined}
         aria-label={`Reproducir ${project.title}`}
         className={`relative w-full cursor-pointer overflow-hidden rounded-2xl border border-white/10 bg-surface-elevated text-left shadow-xl shadow-black/35 transition duration-300 hover:border-white/25 hover:shadow-accent/25 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white ${
           isReel ? 'aspect-[9/16]' : 'aspect-video'
@@ -79,18 +85,21 @@ export function ProjectCard({
             {project.role}
           </p>
         )}
-        <h3
+        <TitleTag
           className={`font-display font-semibold text-white/95 transition group-hover:text-white ${
             isReel ? 'text-sm leading-snug sm:text-[15px]' : 'text-lg sm:text-xl'
           }`}
         >
           {project.title}
-        </h3>
+        </TitleTag>
       </div>
     </>
   );
 
   if (!animateEntrance) {
+    if (isDecorativeClone) {
+      return <div className="group flex flex-col">{content}</div>;
+    }
     return <article className="group flex flex-col">{content}</article>;
   }
 
