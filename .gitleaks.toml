@@ -1,0 +1,17 @@
+title = "Gitleaks configuration — Portfolio Juan Quiroga"
+
+[extend]
+# Hereda todas las reglas oficiales de Gitleaks (GitHub, Cloudflare, AWS, claves privadas, etc.)
+useDefault = true
+
+[[rules]]
+id = "sanity-api-token"
+description = "Sanity API Token expuesto (sk...)"
+regex = '''\bsk[A-Za-z0-9]{80,}\b'''
+tags = ["key", "sanity", "secret"]
+
+[[rules]]
+id = "vite-public-secret-assignment"
+description = "Posible credencial expuesta con prefijo VITE_ (se embebe en el bundle cliente)"
+regex = '''VITE_[A-Z0-9_]*(?:TOKEN|SECRET|PASSWORD|PRIVATE_KEY|API_KEY)\s*=\s*['"]?[^\s'"#]{8,}'''
+tags = ["vite", "frontend", "secret"]
