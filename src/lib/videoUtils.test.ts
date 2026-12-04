@@ -49,8 +49,10 @@ describe('extractGoogleDriveId', () => {
     ).toBe('1uw-0fd7GDy_bXUURedvcheO1NpjrUCGq');
   });
 
-  it('devuelve null para dominios ajenos a Google Drive', () => {
+  it('devuelve null para dominios ajenos o suplantados de Google Drive', () => {
     expect(extractGoogleDriveId('https://example.com/file/d/12345/view')).toBeNull();
+    expect(extractGoogleDriveId('https://drive.google.com.evil.com/file/d/12345/view')).toBeNull();
+    expect(extractGoogleDriveId('https://evil-drive.google.com/file/d/12345/view')).toBeNull();
   });
 });
 

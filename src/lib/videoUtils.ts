@@ -55,7 +55,8 @@ export function extractVimeoId(url: string): string | null {
 export function extractGoogleDriveId(url: string): string | null {
   try {
     const parsed = new URL(url);
-    if (!parsed.hostname.includes('drive.google.com')) return null;
+    const host = parsed.hostname.replace(/^www\./, '');
+    if (host !== 'drive.google.com') return null;
 
     const match = parsed.pathname.match(/\/file\/d\/([^/]+)/);
     return match?.[1] ?? parsed.searchParams.get('id');
