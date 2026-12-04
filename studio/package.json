@@ -23,5 +23,11 @@
     "@types/node": "^26.6.11",
     "@types/react": "^19.0.0",
     "typescript": "^7.0.2"
+  },
+  "overrides": {
+    "minimatch": "^11.0.10",
+    "smol-toml": "^1.9.1",
+    "tar": "^8.1.2",
+    "ws": "^8.23.1"
   }
 }
