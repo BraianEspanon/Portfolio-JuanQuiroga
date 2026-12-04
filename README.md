@@ -78,6 +78,6 @@ npm run dev
   * `.github/workflows/branch-flow.yml`: valida que únicamente `develop` pueda mergearse en `main`.
   * `.github/workflows/studio.yml`: valida cambios en `studio/**` y despliega Sanity Studio automáticamente al mergear en `main`.
   * `.github/workflows/security.yml`: pipeline continuo de **SAST** (CodeQL sobre TypeScript/JavaScript y GitHub Actions), **Secret Detection** (Gitleaks con reglas personalizadas en `.gitleaks.toml`), **SCA** (Dependency Review en PRs) y verificación de variables públicas `VITE_*`.
-  * `.github/dependabot.yml`: actualizaciones semanales automatizadas hacia `develop` para `/`, `/studio` y `github-actions`.
+  * `.github/dependabot.yml`: enruta los PRs de **Dependabot Security Updates** hacia `develop` para `/`, `/studio` y `github-actions` (con `open-pull-requests-limit: 0` para evitar PRs de actualizaciones rutinarias sin CVE).
   * `public/_headers`: headers de seguridad HTTP (`Content-Security-Policy`, `X-Frame-Options`, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`) servidos por Cloudflare Pages.
   * Política de reporte responsable en [SECURITY.md](./SECURITY.md).
