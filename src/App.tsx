@@ -9,6 +9,8 @@ import { PortfolioSkeleton } from '@/components/ui/PortfolioSkeleton';
 import { SectionDivider } from '@/components/ui/SectionDivider';
 import { usePortfolioData } from '@/hooks/usePortfolioData';
 import { groupReels } from '@/lib/reelGrouping';
+import { getOptimizedImageUrl, urlForImage } from '@/lib/sanityImage';
+import { resolveSeoMetadata } from '@/lib/seo';
 import { ArchiveCTA } from '@/sections/ArchiveCTA';
 import { Hero } from '@/sections/Hero';
 import { ReelsGrid } from '@/sections/ReelsGrid';
@@ -63,20 +65,41 @@ export default function App() {
         ? 'servicios'
         : 'footer';
 
-  // Sincroniza título y meta description con lo publicado en Sanity
+  // Sincroniza título, meta description y OpenGraph con lo publicado en Sanity
   useEffect(() => {
-    if (settings?.heroTitle) {
-      document.title = settings.heroTitle;
-    }
+    if (!settings) return;
 
-    const description = settings?.seo?.metaDescription || settings?.heroSubtitle;
-    if (description) {
-      const metaTag = document.querySelector('meta[name="description"]');
-      if (metaTag) {
-        metaTag.setAttribute('content', description);
+    const ogImageUrl = settings.seo?.ogImage
+      ? (urlForImage(settings.seo.ogImage)?.width(1200).height(630).fit('crop').quality(85).url() ??
+        null)
+      : null;
+    const avatarUrl = getOptimizedImageUrl(settings.avatar, 360, 88);
+    const seo = resolveSeoMetadata(data, { ogImageUrl, avatarUrl });
+
+    document.title = seo.title;
+
+    const upsertMeta = (attribute: 'name' | 'property', key: string, content: string) => {
+      let tag = document.querySelector(`meta[${attribute}="${key}"]`);
+      if (!tag) {
+        tag = document.createElement('meta');
+        tag.setAttribute(attribute, key);
+        document.head.appendChild(tag);
       }
+      tag.setAttribute('content', content);
+    };
+
+    upsertMeta('name', 'description', seo.description);
+    upsertMeta('property', 'og:title', seo.title);
+    upsertMeta('property', 'og:description', seo.description);
+    upsertMeta('name', 'twitter:title', seo.title);
+    upsertMeta('name', 'twitter:description', seo.description);
+
+    if (seo.ogImageUrl) {
+      upsertMeta('property', 'og:image', seo.ogImageUrl);
+      upsertMeta('name', 'twitter:image', seo.ogImageUrl);
+      upsertMeta('name', 'twitter:card', seo.twitterCard);
     }
-  }, [settings]);
+  }, [data, settings]);
 
   return (
     <div className="relative isolate min-h-screen text-white">

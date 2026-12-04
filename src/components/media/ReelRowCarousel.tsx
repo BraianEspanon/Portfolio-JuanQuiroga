@@ -6,11 +6,16 @@ import { ProjectCard } from './ProjectCard';
 interface ReelRowCarouselProps {
   reels: Project[];
   onSelectProject: (project: Project) => void;
+  hasSectionHeading?: boolean;
 }
 
 const LOOP_COPIES = [0, 1, 2] as const;
 
-export function ReelRowCarousel({ reels, onSelectProject }: ReelRowCarouselProps) {
+export function ReelRowCarousel({
+  reels,
+  onSelectProject,
+  hasSectionHeading = false,
+}: ReelRowCarouselProps) {
   const scrollerRef = useRef<HTMLDivElement | null>(null);
   const trackRef = useRef<HTMLDivElement | null>(null);
   const measureSetRef = useRef<HTMLDivElement | null>(null);
@@ -178,6 +183,8 @@ export function ReelRowCarousel({ reels, onSelectProject }: ReelRowCarouselProps
                       onSelect={onSelectProject}
                       index={index}
                       animateEntrance={!isLooping}
+                      titleAs={hasSectionHeading ? 'h4' : 'h3'}
+                      isDecorativeClone={copyIndex !== (isLooping ? 1 : 0)}
                     />
                   </div>
                 ))}
