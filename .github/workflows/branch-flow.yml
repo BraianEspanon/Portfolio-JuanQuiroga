@@ -8,6 +8,8 @@ on:
       - reopened
       - edited
 
+permissions: {}
+
 jobs:
   validate-branch-flow:
     name: Validate Branch Flow
