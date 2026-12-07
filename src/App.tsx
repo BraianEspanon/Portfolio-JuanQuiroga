@@ -4,6 +4,7 @@ import type { Project } from '@/types/portfolio';
 import { AnimatedBackdrop } from '@/components/layout/AnimatedBackdrop';
 import { Container } from '@/components/layout/Container';
 import { Footer } from '@/components/layout/Footer';
+import { Header } from '@/components/layout/Header';
 import { VideoModal } from '@/components/media/VideoModal';
 import { PortfolioSkeleton } from '@/components/ui/PortfolioSkeleton';
 import { SectionDivider } from '@/components/ui/SectionDivider';
@@ -108,6 +109,13 @@ export default function App() {
         <PortfolioSkeleton />
       ) : (
         <>
+          <Header
+            settings={settings}
+            hasReels={hasReels}
+            hasShortFilms={hasShortFilms}
+            hasServices={hasServices}
+          />
+
           <Hero settings={settings} scrollTargetId={scrollTargetId} />
 
           <main className="pb-6">

@@ -11,7 +11,7 @@ export function ShortFilms({ shortFilms, onSelectProject }: ShortFilmsProps) {
   if (shortFilms.length === 0) return null;
 
   return (
-    <section id="cortometrajes" aria-labelledby="shortfilms-heading" className="scroll-mt-10 py-4">
+    <section id="cortometrajes" aria-labelledby="shortfilms-heading" className="scroll-mt-12 py-4">
       <Container>
         <div className="mb-10 text-center">
           <h2
