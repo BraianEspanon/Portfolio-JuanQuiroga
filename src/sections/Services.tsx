@@ -4,6 +4,7 @@ import type { Service } from '@/types/portfolio';
 import { Container } from '@/components/layout/Container';
 import { PillButton } from '@/components/ui/PillButton';
 import { SocialIcon } from '@/components/ui/SocialIcon';
+import { WHATSAPP_DEFAULT_MESSAGE } from '@/lib/navigation';
 import { buildWhatsAppUrl } from '@/lib/videoUtils';
 
 interface ServicesProps {
@@ -15,14 +16,11 @@ export function Services({ services, whatsappNumber }: ServicesProps) {
   if (services.length === 0 && !whatsappNumber) return null;
 
   const whatsappUrl = whatsappNumber
-    ? buildWhatsAppUrl(
-        whatsappNumber,
-        'Hola Juan! Vi tu portfolio y me gustaría consultarte por un proyecto audiovisual.',
-      )
+    ? buildWhatsAppUrl(whatsappNumber, WHATSAPP_DEFAULT_MESSAGE)
     : null;
 
   return (
-    <section id="servicios" aria-labelledby="services-heading" className="scroll-mt-10 py-4">
+    <section id="servicios" aria-labelledby="services-heading" className="scroll-mt-12 py-4">
       <Container>
         <div className="mx-auto max-w-2xl text-center">
           <h2

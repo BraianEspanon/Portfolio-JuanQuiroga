@@ -17,7 +17,11 @@ export function Hero({ settings, scrollTargetId = 'reels' }: HeroProps) {
     'Filmmaker, editor de video y diseñador de sonido con prioridad en narrativas visuales.';
 
   return (
-    <header className="relative pt-20 pb-14 sm:pt-28 sm:pb-20">
+    <section
+      id="inicio"
+      aria-labelledby="hero-heading"
+      className="relative scroll-mt-24 pt-28 pb-14 sm:pt-36 sm:pb-20"
+    >
       <Container className="relative z-10">
         <motion.div
           initial={{ opacity: 0, y: 16 }}
@@ -39,7 +43,10 @@ export function Hero({ settings, scrollTargetId = 'reels' }: HeroProps) {
             </div>
           )}
 
-          <h1 className="mt-7 text-3xl font-bold tracking-tight text-white sm:text-5xl sm:leading-[1.12]">
+          <h1
+            id="hero-heading"
+            className="mt-7 text-3xl font-bold tracking-tight text-white sm:text-5xl sm:leading-[1.12]"
+          >
             {heroTitle}
           </h1>
 
@@ -58,6 +65,6 @@ export function Hero({ settings, scrollTargetId = 'reels' }: HeroProps) {
           </motion.a>
         </motion.div>
       </Container>
-    </header>
+    </section>
   );
 }
