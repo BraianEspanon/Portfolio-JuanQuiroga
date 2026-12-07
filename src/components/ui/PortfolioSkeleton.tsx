@@ -3,8 +3,24 @@ import { Container } from '@/components/layout/Container';
 export function PortfolioSkeleton() {
   return (
     <div aria-label="Cargando portfolio" className="animate-pulse">
+      {/* Header flotante skeleton */}
+      <div className="fixed inset-x-0 top-0 z-40 px-4 pt-3 sm:px-6 sm:pt-4">
+        <div className="mx-auto flex h-13 max-w-5xl items-center justify-between rounded-full border border-white/10 bg-[#14161e]/60 px-3 backdrop-blur-md sm:h-14 sm:px-4">
+          <div className="flex items-center gap-2.5">
+            <div className="size-8 rounded-full bg-white/10" />
+            <div className="h-4 w-24 rounded-md bg-white/10" />
+          </div>
+          <div className="hidden items-center gap-3 md:flex">
+            <div className="h-4 w-14 rounded-full bg-white/10" />
+            <div className="h-4 w-24 rounded-full bg-white/10" />
+            <div className="h-4 w-16 rounded-full bg-white/10" />
+          </div>
+          <div className="h-8 w-24 rounded-full bg-white/10" />
+        </div>
+      </div>
+
       {/* Hero skeleton */}
-      <div className="pt-20 pb-14 sm:pt-28 sm:pb-20">
+      <div className="pt-28 pb-14 sm:pt-36 sm:pb-20">
         <Container className="flex flex-col items-center">
           <div className="size-32 rounded-full bg-white/10 sm:size-36" />
           <div className="mt-7 h-9 w-72 max-w-full rounded-lg bg-white/10 sm:h-12 sm:w-[460px]" />

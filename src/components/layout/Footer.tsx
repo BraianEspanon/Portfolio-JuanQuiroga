@@ -1,56 +1,19 @@
-import type { SiteSettings, SocialPlatform } from '@/types/portfolio';
+import type { SiteSettings } from '@/types/portfolio';
 import { Container } from '@/components/layout/Container';
 import { SocialIcon } from '@/components/ui/SocialIcon';
-import { buildWhatsAppUrl } from '@/lib/videoUtils';
+import { buildContactLinks } from '@/lib/navigation';
+
+const DEVELOPER_CREDIT = {
+  name: 'Braian Españon',
+  url: 'https://portfolio-braianespanon.com',
+} as const;
 
 interface FooterProps {
   settings: SiteSettings | null;
 }
 
-interface FooterLinkItem {
-  key: string;
-  platform: SocialPlatform | 'email';
-  label: string;
-  href: string;
-  external: boolean;
-}
-
 export function Footer({ settings }: FooterProps) {
-  const links: FooterLinkItem[] = [];
-
-  for (const item of settings?.socialLinks ?? []) {
-    links.push({
-      key: item._key ?? `${item.platform}-${item.url}`,
-      platform: item.platform,
-      label: item.label,
-      href: item.url,
-      external: !item.url.startsWith('mailto:'),
-    });
-  }
-
-  // Si cargó whatsappNumber y no lo duplicó en socialLinks, lo incluimos en el footer
-  const hasWhatsAppInSocials = links.some((item) => item.platform === 'whatsapp');
-  if (settings?.whatsappNumber && !hasWhatsAppInSocials) {
-    links.push({
-      key: 'footer-whatsapp',
-      platform: 'whatsapp',
-      label: 'WhatsApp',
-      href: buildWhatsAppUrl(settings.whatsappNumber),
-      external: true,
-    });
-  }
-
-  // Si cargó email y no está en socialLinks como mailto:, lo incluimos en el footer
-  const hasEmailInSocials = links.some((item) => item.href.startsWith('mailto:'));
-  if (settings?.email && !hasEmailInSocials) {
-    links.push({
-      key: 'footer-email',
-      platform: 'email',
-      label: 'Email',
-      href: `mailto:${settings.email}`,
-      external: false,
-    });
-  }
+  const links = buildContactLinks(settings);
 
   return (
     <footer className="pb-14 pt-6 text-center">
@@ -75,6 +38,18 @@ export function Footer({ settings }: FooterProps) {
 
         <p className="text-xs text-ink-muted/80">
           © {new Date().getFullYear()} Juan Quiroga. All rights reserved.
+        </p>
+
+        <p className="mt-2 text-[11px] text-ink-muted/55">
+          Desarrollado por{' '}
+          <a
+            href={DEVELOPER_CREDIT.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-ink-muted/75 underline decoration-white/20 underline-offset-4 transition-colors duration-200 hover:text-white hover:decoration-white/50 focus-visible:rounded-xs focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+          >
+            {DEVELOPER_CREDIT.name}
+          </a>
         </p>
       </Container>
     </footer>
