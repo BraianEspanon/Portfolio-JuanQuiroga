@@ -3,6 +3,11 @@ import { Container } from '@/components/layout/Container';
 import { SocialIcon } from '@/components/ui/SocialIcon';
 import { buildContactLinks } from '@/lib/navigation';
 
+const DEVELOPER_CREDIT = {
+  name: 'Braian Españon',
+  url: 'https://portfolio-braianespanon.com',
+} as const;
+
 interface FooterProps {
   settings: SiteSettings | null;
 }
@@ -33,6 +38,18 @@ export function Footer({ settings }: FooterProps) {
 
         <p className="text-xs text-ink-muted/80">
           © {new Date().getFullYear()} Juan Quiroga. All rights reserved.
+        </p>
+
+        <p className="mt-2 text-[11px] text-ink-muted/55">
+          Desarrollado por{' '}
+          <a
+            href={DEVELOPER_CREDIT.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-ink-muted/75 underline decoration-white/20 underline-offset-4 transition-colors duration-200 hover:text-white hover:decoration-white/50 focus-visible:rounded-xs focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+          >
+            {DEVELOPER_CREDIT.name}
+          </a>
         </p>
       </Container>
     </footer>
