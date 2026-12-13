@@ -3,10 +3,13 @@ import {
   type ImageUrlBuilder,
   type SanityImageSource,
 } from '@sanity/image-url';
-import { sanityClient } from './sanityClient';
+import { sanityConfig } from './sanityClient';
 
-const builder: ImageUrlBuilder | null = sanityClient
-  ? createImageUrlBuilder(sanityClient)
+const builder: ImageUrlBuilder | null = sanityConfig
+  ? createImageUrlBuilder({
+      projectId: sanityConfig.projectId,
+      dataset: sanityConfig.dataset,
+    })
   : null;
 
 /**

@@ -1,5 +1,5 @@
 import { Play } from 'lucide-react';
-import { motion } from 'motion/react';
+import { m } from 'motion/react';
 import type { Project } from '@/types/portfolio';
 import { getOptimizedImageUrl } from '@/lib/sanityImage';
 
@@ -69,7 +69,7 @@ export function ProjectCard({
           className="pointer-events-none absolute inset-0 flex items-center justify-center"
         >
           <span
-            className={`flex items-center justify-center rounded-full border border-white/30 bg-black/45 text-white shadow-2xl backdrop-blur-md transition duration-300 group-hover:scale-110 group-hover:border-white group-hover:bg-white group-hover:text-[#1a1a1a] ${
+            className={`flex items-center justify-center rounded-full border border-white/30 bg-black/60 text-white shadow-xl transition duration-300 group-hover:scale-110 group-hover:border-white group-hover:bg-white group-hover:text-[#1a1a1a] ${
               isReel ? 'size-12 sm:size-14' : 'size-14 sm:size-16'
             }`}
           >
@@ -104,7 +104,7 @@ export function ProjectCard({
   }
 
   return (
-    <motion.article
+    <m.article
       initial={{ opacity: 0, y: 18 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, amount: 0.2 }}
@@ -112,6 +112,6 @@ export function ProjectCard({
       className="group flex flex-col"
     >
       {content}
-    </motion.article>
+    </m.article>
   );
 }

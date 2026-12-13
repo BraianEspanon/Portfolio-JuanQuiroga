@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import { useReducedMotion } from 'motion/react';
 
 const VERTICAL_INDICES = [-5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5];
@@ -10,7 +11,9 @@ interface AnimatedBackdropProps {
   paused?: boolean;
 }
 
-export function AnimatedBackdrop({ paused = false }: AnimatedBackdropProps) {
+export const AnimatedBackdrop = memo(function AnimatedBackdrop({
+  paused = false,
+}: AnimatedBackdropProps) {
   const prefersReducedMotion = useReducedMotion();
 
   return (
@@ -138,4 +141,4 @@ export function AnimatedBackdrop({ paused = false }: AnimatedBackdropProps) {
       <div className="bg-carrd-vignette absolute inset-0" />
     </div>
   );
-}
+});

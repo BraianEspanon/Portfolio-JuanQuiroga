@@ -15,7 +15,7 @@ export function MediaPlayer({ project }: MediaPlayerProps) {
   });
 
   const posterUrl =
-    getOptimizedImageUrl(project.thumbnail, project.category === 'reel' ? 720 : 1280, 82) ??
+    getOptimizedImageUrl(project.thumbnail, project.category === 'reel' ? 600 : 1280, 84) ??
     undefined;
 
   if (!media) {

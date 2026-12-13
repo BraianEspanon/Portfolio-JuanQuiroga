@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { ChevronLeft, ChevronRight, X } from 'lucide-react';
-import { AnimatePresence, motion } from 'motion/react';
+import { AnimatePresence, m } from 'motion/react';
 import type { Project } from '@/types/portfolio';
 import { getCarouselNeighbors } from '@/lib/carouselUtils';
 import { getOptimizedImageUrl } from '@/lib/sanityImage';
@@ -20,7 +20,7 @@ interface CoverflowSideCardProps {
 }
 
 function CoverflowSideCard({ project, side, onClick }: CoverflowSideCardProps) {
-  const thumbUrl = getOptimizedImageUrl(project.thumbnail, 480, 78);
+  const thumbUrl = getOptimizedImageUrl(project.thumbnail, 600, 84);
   const isLeft = side === 'left';
 
   return (
@@ -144,7 +144,7 @@ export function VideoModal({ project, projects, onSelect, onClose }: VideoModalP
   return (
     <AnimatePresence>
       {project && (
-        <motion.div
+        <m.div
           key="video-modal-backdrop"
           role="dialog"
           aria-modal="true"
@@ -195,7 +195,7 @@ export function VideoModal({ project, projects, onSelect, onClose }: VideoModalP
                 )}
 
                 <AnimatePresence mode="wait" initial={false}>
-                  <motion.div
+                  <m.div
                     key={project._id}
                     initial={{ opacity: 0, x: direction * 22, scale: 0.97 }}
                     animate={{ opacity: 1, x: 0, scale: 1 }}
@@ -208,7 +208,7 @@ export function VideoModal({ project, projects, onSelect, onClose }: VideoModalP
                     }`}
                   >
                     <MediaPlayer project={project} />
-                  </motion.div>
+                  </m.div>
                 </AnimatePresence>
 
                 {isReel && rightPeek && (
@@ -299,7 +299,7 @@ export function VideoModal({ project, projects, onSelect, onClose }: VideoModalP
               )}
             </div>
           </div>
-        </motion.div>
+        </m.div>
       )}
     </AnimatePresence>
   );

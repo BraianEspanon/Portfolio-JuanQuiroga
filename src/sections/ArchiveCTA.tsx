@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import { ArrowUpRight } from 'lucide-react';
 import { Container } from '@/components/layout/Container';
 import { PillButton } from '@/components/ui/PillButton';
@@ -6,7 +7,7 @@ interface ArchiveCTAProps {
   archiveUrl?: string;
 }
 
-export function ArchiveCTA({ archiveUrl }: ArchiveCTAProps) {
+export const ArchiveCTA = memo(function ArchiveCTA({ archiveUrl }: ArchiveCTAProps) {
   if (!archiveUrl) return null;
 
   return (
@@ -30,4 +31,4 @@ export function ArchiveCTA({ archiveUrl }: ArchiveCTAProps) {
       </Container>
     </section>
   );
-}
+});
