@@ -15,7 +15,7 @@ export function MediaPlayer({ project }: MediaPlayerProps) {
   });
 
   const posterUrl =
-    getOptimizedImageUrl(project.thumbnail, project.category === 'reel' ? 720 : 1280, 82) ??
+    getOptimizedImageUrl(project.thumbnail, project.category === 'reel' ? 600 : 1280, 84) ??
     undefined;
 
   if (!media) {
@@ -33,9 +33,11 @@ export function MediaPlayer({ project }: MediaPlayerProps) {
         src={media.src}
         poster={posterUrl}
         controls
+        controlsList="nodownload"
         autoPlay
         playsInline
-        preload="auto"
+        disablePictureInPicture
+        preload="metadata"
         className="h-full w-full bg-black object-contain"
       >
         Tu navegador no soporta la reproducción de video HTML5.

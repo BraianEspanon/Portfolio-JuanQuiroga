@@ -1,11 +1,10 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react';
 import { AlertTriangle, RefreshCw } from 'lucide-react';
 import type { Project } from '@/types/portfolio';
 import { AnimatedBackdrop } from '@/components/layout/AnimatedBackdrop';
 import { Container } from '@/components/layout/Container';
 import { Footer } from '@/components/layout/Footer';
 import { Header } from '@/components/layout/Header';
-import { VideoModal } from '@/components/media/VideoModal';
 import { PortfolioSkeleton } from '@/components/ui/PortfolioSkeleton';
 import { SectionDivider } from '@/components/ui/SectionDivider';
 import { usePortfolioData } from '@/hooks/usePortfolioData';
@@ -18,9 +17,19 @@ import { ReelsGrid } from '@/sections/ReelsGrid';
 import { Services } from '@/sections/Services';
 import { ShortFilms } from '@/sections/ShortFilms';
 
+const VideoModal = lazy(() =>
+  import('@/components/media/VideoModal').then((module) => ({ default: module.VideoModal })),
+);
+
 export default function App() {
   const { data, loading, error, isConfigured } = usePortfolioData();
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
+  const [hasLoadedModal, setHasLoadedModal] = useState(false);
+
+  const handleSelectProject = useCallback((project: Project) => {
+    setHasLoadedModal(true);
+    setSelectedProject(project);
+  }, []);
 
   const handleCloseModal = useCallback(() => {
     setSelectedProject(null);
@@ -104,7 +113,7 @@ export default function App() {
 
   return (
     <div className="relative isolate min-h-screen text-white">
-      <AnimatedBackdrop />
+      <AnimatedBackdrop paused={Boolean(selectedProject)} />
       {loading ? (
         <PortfolioSkeleton />
       ) : (
@@ -158,12 +167,12 @@ export default function App() {
               </Container>
             )}
 
-            {hasReels && <ReelsGrid reels={reels} onSelectProject={setSelectedProject} />}
+            {hasReels && <ReelsGrid reels={reels} onSelectProject={handleSelectProject} />}
 
             {hasReels && (hasShortFilms || hasServices || hasArchive) && <SectionDivider />}
 
             {hasShortFilms && (
-              <ShortFilms shortFilms={shortFilms} onSelectProject={setSelectedProject} />
+              <ShortFilms shortFilms={shortFilms} onSelectProject={handleSelectProject} />
             )}
 
             {hasShortFilms && (hasServices || hasArchive) && <SectionDivider />}
@@ -184,12 +193,16 @@ export default function App() {
         </>
       )}
 
-      <VideoModal
-        project={selectedProject}
-        projects={modalProjects}
-        onSelect={setSelectedProject}
-        onClose={handleCloseModal}
-      />
+      {hasLoadedModal && (
+        <Suspense fallback={null}>
+          <VideoModal
+            project={selectedProject}
+            projects={modalProjects}
+            onSelect={handleSelectProject}
+            onClose={handleCloseModal}
+          />
+        </Suspense>
+      )}
     </div>
   );
 }

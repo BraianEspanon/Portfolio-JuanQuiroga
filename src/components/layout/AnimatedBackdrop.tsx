@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import { useReducedMotion } from 'motion/react';
 
 const VERTICAL_INDICES = [-5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5];
@@ -6,7 +7,13 @@ const STATIC_OFFSETS = [34, 92, 184, 310];
 const CYCLE_SECONDS = 18;
 const LINE_COLOR = '#080c14';
 
-export function AnimatedBackdrop() {
+interface AnimatedBackdropProps {
+  paused?: boolean;
+}
+
+export const AnimatedBackdrop = memo(function AnimatedBackdrop({
+  paused = false,
+}: AnimatedBackdropProps) {
   const prefersReducedMotion = useReducedMotion();
 
   return (
@@ -17,7 +24,7 @@ export function AnimatedBackdrop() {
       {/* Halo radial azul profundo inspirado en juanquiroga.carrd.co */}
       <div className="bg-carrd-glow absolute inset-0" />
 
-      {/* Grilla vectorial oscura en perspectiva 3D */}
+      {/* Grilla vectorial oscura estática en perspectiva 3D (cacheable en GPU) */}
       <svg
         viewBox="0 0 1440 900"
         preserveAspectRatio="none"
@@ -77,125 +84,61 @@ export function AnimatedBackdrop() {
             vectorEffect="non-scaling-stroke"
           />
 
-          {/* Líneas horizontales animadas desplazándose lentamente en perspectiva */}
-          {prefersReducedMotion
-            ? STATIC_OFFSETS.map((offset) => (
-                <g key={offset}>
-                  <line
-                    x1={0}
-                    y1={450 + offset}
-                    x2={1440}
-                    y2={450 + offset}
-                    stroke={LINE_COLOR}
-                    strokeOpacity="0.34"
-                    strokeWidth="1.25"
-                    vectorEffect="non-scaling-stroke"
-                  />
-                  <line
-                    x1={0}
-                    y1={450 - offset}
-                    x2={1440}
-                    y2={450 - offset}
-                    stroke={LINE_COLOR}
-                    strokeOpacity="0.34"
-                    strokeWidth="1.25"
-                    vectorEffect="non-scaling-stroke"
-                  />
-                </g>
-              ))
-            : HORIZONTAL_STEPS.map((step) => {
-                const begin = `-${(step * CYCLE_SECONDS) / HORIZONTAL_STEPS.length}s`;
-                return (
-                  <g key={step}>
-                    {/* Plano inferior: horizonte -> abajo */}
-                    <line
-                      x1={0}
-                      y1={450}
-                      x2={1440}
-                      y2={450}
-                      stroke={LINE_COLOR}
-                      strokeOpacity="0"
-                      strokeWidth="1.25"
-                      vectorEffect="non-scaling-stroke"
-                    >
-                      <animate
-                        attributeName="y1"
-                        values="450;900"
-                        dur={`${CYCLE_SECONDS}s`}
-                        begin={begin}
-                        repeatCount="indefinite"
-                        calcMode="spline"
-                        keyTimes="0;1"
-                        keySplines="0.55 0.05 0.9 0.35"
-                      />
-                      <animate
-                        attributeName="y2"
-                        values="450;900"
-                        dur={`${CYCLE_SECONDS}s`}
-                        begin={begin}
-                        repeatCount="indefinite"
-                        calcMode="spline"
-                        keyTimes="0;1"
-                        keySplines="0.55 0.05 0.9 0.35"
-                      />
-                      <animate
-                        attributeName="stroke-opacity"
-                        values="0;0.38;0.28"
-                        keyTimes="0;0.4;1"
-                        dur={`${CYCLE_SECONDS}s`}
-                        begin={begin}
-                        repeatCount="indefinite"
-                      />
-                    </line>
-
-                    {/* Plano superior: horizonte -> arriba */}
-                    <line
-                      x1={0}
-                      y1={450}
-                      x2={1440}
-                      y2={450}
-                      stroke={LINE_COLOR}
-                      strokeOpacity="0"
-                      strokeWidth="1.25"
-                      vectorEffect="non-scaling-stroke"
-                    >
-                      <animate
-                        attributeName="y1"
-                        values="450;0"
-                        dur={`${CYCLE_SECONDS}s`}
-                        begin={begin}
-                        repeatCount="indefinite"
-                        calcMode="spline"
-                        keyTimes="0;1"
-                        keySplines="0.55 0.05 0.9 0.35"
-                      />
-                      <animate
-                        attributeName="y2"
-                        values="450;0"
-                        dur={`${CYCLE_SECONDS}s`}
-                        begin={begin}
-                        repeatCount="indefinite"
-                        calcMode="spline"
-                        keyTimes="0;1"
-                        keySplines="0.55 0.05 0.9 0.35"
-                      />
-                      <animate
-                        attributeName="stroke-opacity"
-                        values="0;0.38;0.28"
-                        keyTimes="0;0.4;1"
-                        dur={`${CYCLE_SECONDS}s`}
-                        begin={begin}
-                        repeatCount="indefinite"
-                      />
-                    </line>
-                  </g>
-                );
-              })}
+          {/* Líneas horizontales estáticas cuando el usuario prefiere movimiento reducido */}
+          {prefersReducedMotion &&
+            STATIC_OFFSETS.map((offset) => (
+              <g key={offset}>
+                <line
+                  x1={0}
+                  y1={450 + offset}
+                  x2={1440}
+                  y2={450 + offset}
+                  stroke={LINE_COLOR}
+                  strokeOpacity="0.34"
+                  strokeWidth="1.25"
+                  vectorEffect="non-scaling-stroke"
+                />
+                <line
+                  x1={0}
+                  y1={450 - offset}
+                  x2={1440}
+                  y2={450 - offset}
+                  stroke={LINE_COLOR}
+                  strokeOpacity="0.34"
+                  strokeWidth="1.25"
+                  vectorEffect="non-scaling-stroke"
+                />
+              </g>
+            ))}
         </g>
       </svg>
+
+      {/* Líneas horizontales animadas por CSS (transform + opacity en compositor GPU) */}
+      {!prefersReducedMotion && (
+        <div
+          className={`backdrop-grid-mask absolute inset-0 ${paused ? 'backdrop-grid-paused' : ''}`}
+        >
+          {HORIZONTAL_STEPS.map((step) => {
+            const delay = `-${(step * CYCLE_SECONDS) / HORIZONTAL_STEPS.length}s`;
+            const animationDelay = `${delay}, ${delay}`;
+            return (
+              <div key={step}>
+                <span
+                  className="backdrop-grid-line backdrop-grid-line-down"
+                  style={{ animationDelay }}
+                />
+                <span
+                  className="backdrop-grid-line backdrop-grid-line-up"
+                  style={{ animationDelay }}
+                />
+              </div>
+            );
+          })}
+        </div>
+      )}
 
       {/* Viñeta sutil superior/inferior para mantener máxima legibilidad */}
       <div className="bg-carrd-vignette absolute inset-0" />
     </div>
   );
-}
+});

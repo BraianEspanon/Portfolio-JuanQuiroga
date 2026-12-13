@@ -1,7 +1,7 @@
 import { Play } from 'lucide-react';
-import { motion } from 'motion/react';
+import { m } from 'motion/react';
 import type { Project } from '@/types/portfolio';
-import { getOptimizedImageUrl } from '@/lib/sanityImage';
+import { getProjectThumbnailProps } from '@/lib/sanityImage';
 
 interface ProjectCardProps {
   project: Project;
@@ -22,13 +22,7 @@ export function ProjectCard({
 }: ProjectCardProps) {
   const isReel = project.category === 'reel';
   const TitleTag = isDecorativeClone ? 'p' : titleAs;
-  const imageWidth = isReel ? 600 : 1280;
-  const imageSrc = getOptimizedImageUrl(project.thumbnail, imageWidth, 84);
-  const imageSrcSmall = getOptimizedImageUrl(project.thumbnail, isReel ? 360 : 720, 80);
-  const srcSet =
-    imageSrc && imageSrcSmall
-      ? `${imageSrcSmall} ${isReel ? '360w' : '720w'}, ${imageSrc} ${imageWidth}w`
-      : undefined;
+  const { src: imageSrc, srcSet, sizes } = getProjectThumbnailProps(project.thumbnail, isReel);
 
   const content = (
     <>
@@ -45,8 +39,8 @@ export function ProjectCard({
           <img
             src={imageSrc}
             srcSet={srcSet}
-            sizes={isReel ? '(max-width: 640px) 46vw, 240px' : '(max-width: 768px) 94vw, 768px'}
-            alt={project.thumbnail.alt || project.title}
+            sizes={sizes}
+            alt=""
             loading="lazy"
             decoding="async"
             className="h-full w-full object-cover transition duration-500 ease-out group-hover:scale-[1.04]"
@@ -69,7 +63,7 @@ export function ProjectCard({
           className="pointer-events-none absolute inset-0 flex items-center justify-center"
         >
           <span
-            className={`flex items-center justify-center rounded-full border border-white/30 bg-black/45 text-white shadow-2xl backdrop-blur-md transition duration-300 group-hover:scale-110 group-hover:border-white group-hover:bg-white group-hover:text-[#1a1a1a] ${
+            className={`flex items-center justify-center rounded-full border border-white/30 bg-black/60 text-white shadow-xl transition duration-300 group-hover:scale-110 group-hover:border-white group-hover:bg-white group-hover:text-[#1a1a1a] ${
               isReel ? 'size-12 sm:size-14' : 'size-14 sm:size-16'
             }`}
           >
@@ -104,7 +98,7 @@ export function ProjectCard({
   }
 
   return (
-    <motion.article
+    <m.article
       initial={{ opacity: 0, y: 18 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, amount: 0.2 }}
@@ -112,6 +106,6 @@ export function ProjectCard({
       className="group flex flex-col"
     >
       {content}
-    </motion.article>
+    </m.article>
   );
 }

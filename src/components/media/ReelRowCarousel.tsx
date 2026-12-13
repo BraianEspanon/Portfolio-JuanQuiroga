@@ -22,6 +22,7 @@ export function ReelRowCarousel({
   const middleSetRef = useRef<HTMLDivElement | null>(null);
   const setStrideRef = useRef<number>(0);
   const cardStrideRef = useRef<number>(274);
+  const scrollerWidthRef = useRef<number>(0);
   const settleTimerRef = useRef<number | null>(null);
 
   const [isLooping, setIsLooping] = useState(false);
@@ -34,14 +35,16 @@ export function ReelRowCarousel({
 
     const computedGap = parseFloat(window.getComputedStyle(trackEl).columnGap || '0') || 0;
     const singleWidth = setEl.offsetWidth;
+    const scrollerWidth = scroller.clientWidth;
     setStrideRef.current = singleWidth + computedGap;
+    scrollerWidthRef.current = scrollerWidth;
 
     const firstCard = setEl.firstElementChild as HTMLElement | null;
     if (firstCard) {
       cardStrideRef.current = firstCard.offsetWidth + computedGap;
     }
 
-    const shouldLoop = reels.length > 1 && singleWidth > scroller.clientWidth + 4;
+    const shouldLoop = reels.length > 1 && singleWidth > scrollerWidth + 4;
     setIsLooping((prev) => (prev === shouldLoop ? prev : shouldLoop));
   }, [reels.length]);
 
@@ -102,7 +105,7 @@ export function ReelRowCarousel({
 
       if (scroller.scrollLeft <= 2) {
         scroller.scrollLeft += stride;
-      } else if (scroller.scrollLeft >= stride * 2 + (stride - scroller.clientWidth) - 2) {
+      } else if (scroller.scrollLeft >= stride * 2 + (stride - scrollerWidthRef.current) - 2) {
         scroller.scrollLeft -= stride;
       }
 
@@ -140,7 +143,7 @@ export function ReelRowCarousel({
           type="button"
           onClick={() => scrollByCard(-1)}
           aria-label="Desplazar reels a la izquierda"
-          className="absolute top-[42%] left-1 z-20 flex size-9 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-white/20 bg-black/70 text-white shadow-xl backdrop-blur-md transition hover:scale-105 hover:border-white/40 hover:bg-black/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white sm:-left-3 sm:size-11"
+          className="absolute top-[42%] left-1 z-20 flex size-9 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-white/20 bg-black/80 text-white shadow-xl transition hover:scale-105 hover:border-white/40 hover:bg-black/95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white sm:-left-3 sm:size-11"
         >
           <ChevronLeft className="size-5" />
         </button>
@@ -199,7 +202,7 @@ export function ReelRowCarousel({
           type="button"
           onClick={() => scrollByCard(1)}
           aria-label="Desplazar reels a la derecha"
-          className="absolute top-[42%] right-1 z-20 flex size-9 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-white/20 bg-black/70 text-white shadow-xl backdrop-blur-md transition hover:scale-105 hover:border-white/40 hover:bg-black/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white sm:-right-3 sm:size-11"
+          className="absolute top-[42%] right-1 z-20 flex size-9 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-white/20 bg-black/80 text-white shadow-xl transition hover:scale-105 hover:border-white/40 hover:bg-black/95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white sm:-right-3 sm:size-11"
         >
           <ChevronRight className="size-5" />
         </button>
