@@ -33,7 +33,7 @@ function CoverflowSideCard({ project, side, onClick }: CoverflowSideCardProps) {
           ? 'perspective(1100px) rotateY(15deg)'
           : 'perspective(1100px) rotateY(-15deg)',
       }}
-      className={`group relative z-10 hidden h-[min(62dvh,590px)] aspect-[9/16] shrink-0 cursor-pointer overflow-hidden rounded-2xl border border-white/10 bg-surface-elevated shadow-2xl shadow-black/75 brightness-[0.45] transition-all duration-300 hover:z-15 hover:border-white/30 hover:brightness-75 focus-visible:brightness-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white md:block ${
+      className={`group relative z-10 hidden h-[min(62dvh,590px)] aspect-[9/16] shrink-0 cursor-pointer overflow-hidden rounded-2xl border border-white/10 bg-surface-elevated shadow-2xl shadow-black/75 transition-[transform,translate,border-color] duration-300 hover:z-15 hover:border-white/30 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white md:block ${
         isLeft ? '-mr-10 hover:-translate-x-2 xl:-mr-12' : '-ml-10 hover:translate-x-2 xl:-ml-12'
       }`}
     >
@@ -43,13 +43,19 @@ function CoverflowSideCard({ project, side, onClick }: CoverflowSideCardProps) {
           alt={project.thumbnail.alt || project.title}
           loading="lazy"
           decoding="async"
-          className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
+          className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
         />
       ) : (
         <div className="flex h-full w-full items-center justify-center bg-surface-elevated text-xs text-ink-muted">
           Sin portada
         </div>
       )}
+
+      {/* Atenuación por opacidad en GPU (reemplaza filter: brightness para evitar repaints en Firefox) */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 bg-black opacity-55 transition-opacity duration-300 group-hover:opacity-25 group-focus-visible:opacity-10"
+      />
 
       {/* Sombra direccional hacia el centro para dar profundidad real detrás del video activo */}
       <div
@@ -62,7 +68,7 @@ function CoverflowSideCard({ project, side, onClick }: CoverflowSideCardProps) {
       />
 
       {/* Título discreto visible al pasar el cursor */}
-      <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/90 via-black/50 to-transparent px-3 pt-8 pb-3 text-center opacity-0 transition duration-200 group-hover:opacity-100">
+      <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/90 via-black/50 to-transparent px-3 pt-8 pb-3 text-center opacity-0 transition-opacity duration-200 group-hover:opacity-100">
         <p className="line-clamp-2 font-display text-xs font-medium text-white/95">
           {project.title}
         </p>
@@ -77,6 +83,7 @@ export function VideoModal({ project, projects, onSelect, onClose }: VideoModalP
     projects,
     project?._id ?? null,
   );
+  const isOpen = Boolean(project);
   const hasNavigation = Boolean(prev && next && total > 1);
   const isReel = project?.category === 'reel';
 
@@ -101,11 +108,20 @@ export function VideoModal({ project, projects, onSelect, onClose }: VideoModalP
     [currentIndex, onSelect],
   );
 
+  // Bloquea el scroll de fondo únicamente al abrir/cerrar el modal (evita reflows al cambiar de video)
   useEffect(() => {
-    if (!project) return;
+    if (!isOpen) return;
 
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
+
+    return () => {
+      document.body.style.overflow = previousOverflow;
+    };
+  }, [isOpen]);
+
+  useEffect(() => {
+    if (!isOpen) return;
 
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
@@ -121,10 +137,9 @@ export function VideoModal({ project, projects, onSelect, onClose }: VideoModalP
 
     window.addEventListener('keydown', handleKeyDown);
     return () => {
-      document.body.style.overflow = previousOverflow;
       window.removeEventListener('keydown', handleKeyDown);
     };
-  }, [project, onClose, handlePrev, handleNext]);
+  }, [isOpen, onClose, handlePrev, handleNext]);
 
   return (
     <AnimatePresence>
@@ -137,16 +152,16 @@ export function VideoModal({ project, projects, onSelect, onClose }: VideoModalP
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          transition={{ duration: 0.2 }}
+          transition={{ duration: 0.16 }}
           onClick={onClose}
-          className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-black/92 p-3 backdrop-blur-md sm:p-6"
+          className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-black/95 p-3 sm:p-6"
         >
           {/* Botón cerrar */}
           <button
             type="button"
             onClick={onClose}
             aria-label="Cerrar reproductor"
-            className="fixed top-4 right-4 z-30 flex size-11 cursor-pointer items-center justify-center rounded-full border border-white/20 bg-white/10 text-white backdrop-blur-md transition hover:bg-white/25 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white sm:top-6 sm:right-6"
+            className="fixed top-4 right-4 z-30 flex size-11 cursor-pointer items-center justify-center rounded-full border border-white/20 bg-[#18181b]/90 text-white transition-colors hover:bg-white/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white sm:top-6 sm:right-6"
           >
             <X className="size-5" />
           </button>
@@ -163,7 +178,7 @@ export function VideoModal({ project, projects, onSelect, onClose }: VideoModalP
                   type="button"
                   onClick={handlePrev}
                   aria-label="Video anterior"
-                  className="z-30 hidden size-11 shrink-0 cursor-pointer items-center justify-center rounded-full border border-white/15 bg-white/10 text-white backdrop-blur-md transition hover:scale-105 hover:border-white/35 hover:bg-white/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white sm:flex"
+                  className="z-30 hidden size-11 shrink-0 cursor-pointer items-center justify-center rounded-full border border-white/15 bg-white/10 text-white transition-[transform,background-color,border-color] hover:scale-105 hover:border-white/35 hover:bg-white/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white sm:flex"
                 >
                   <ChevronLeft className="size-5" />
                 </button>
@@ -185,8 +200,8 @@ export function VideoModal({ project, projects, onSelect, onClose }: VideoModalP
                     initial={{ opacity: 0, x: direction * 22, scale: 0.97 }}
                     animate={{ opacity: 1, x: 0, scale: 1 }}
                     exit={{ opacity: 0, x: direction * -22, scale: 0.97 }}
-                    transition={{ duration: 0.2, ease: 'easeOut' }}
-                    className={`relative z-20 overflow-hidden rounded-2xl bg-black ring-1 ring-white/20 shadow-[0_24px_80px_rgba(0,0,0,0.9)] ${
+                    transition={{ duration: 0.16, ease: 'easeOut' }}
+                    className={`relative z-20 overflow-hidden rounded-2xl bg-black ring-1 ring-white/20 shadow-2xl shadow-black/80 will-change-[transform,opacity] ${
                       isReel
                         ? 'h-[min(74dvh,720px)] aspect-[9/16] max-w-[92vw]'
                         : 'aspect-video w-full max-h-[74dvh]'
@@ -207,7 +222,7 @@ export function VideoModal({ project, projects, onSelect, onClose }: VideoModalP
                   type="button"
                   onClick={handleNext}
                   aria-label="Video siguiente"
-                  className="z-30 hidden size-11 shrink-0 cursor-pointer items-center justify-center rounded-full border border-white/15 bg-white/10 text-white backdrop-blur-md transition hover:scale-105 hover:border-white/35 hover:bg-white/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white sm:flex"
+                  className="z-30 hidden size-11 shrink-0 cursor-pointer items-center justify-center rounded-full border border-white/15 bg-white/10 text-white transition-[transform,background-color,border-color] hover:scale-105 hover:border-white/35 hover:bg-white/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white sm:flex"
                 >
                   <ChevronRight className="size-5" />
                 </button>

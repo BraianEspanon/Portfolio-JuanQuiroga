@@ -104,7 +104,7 @@ export default function App() {
 
   return (
     <div className="relative isolate min-h-screen text-white">
-      <AnimatedBackdrop />
+      <AnimatedBackdrop paused={Boolean(selectedProject)} />
       {loading ? (
         <PortfolioSkeleton />
       ) : (

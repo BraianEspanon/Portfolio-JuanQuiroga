@@ -33,9 +33,11 @@ export function MediaPlayer({ project }: MediaPlayerProps) {
         src={media.src}
         poster={posterUrl}
         controls
+        controlsList="nodownload"
         autoPlay
         playsInline
-        preload="auto"
+        disablePictureInPicture
+        preload="metadata"
         className="h-full w-full bg-black object-contain"
       >
         Tu navegador no soporta la reproducción de video HTML5.
