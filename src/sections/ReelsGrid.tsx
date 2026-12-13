@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { memo, useMemo } from 'react';
 import type { Project } from '@/types/portfolio';
 import { Container } from '@/components/layout/Container';
 import { ReelRowCarousel } from '@/components/media/ReelRowCarousel';
@@ -9,7 +9,7 @@ interface ReelsGridProps {
   onSelectProject: (project: Project) => void;
 }
 
-export function ReelsGrid({ reels, onSelectProject }: ReelsGridProps) {
+export const ReelsGrid = memo(function ReelsGrid({ reels, onSelectProject }: ReelsGridProps) {
   const sections = useMemo(() => groupReels(reels), [reels]);
 
   if (sections.length === 0) return null;
@@ -50,4 +50,4 @@ export function ReelsGrid({ reels, onSelectProject }: ReelsGridProps) {
       </Container>
     </section>
   );
-}
+});

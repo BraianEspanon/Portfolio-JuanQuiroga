@@ -45,16 +45,16 @@ export function usePortfolioData(): UsePortfolioDataState {
       return;
     }
 
-    let cancelled = false;
+    const controller = new AbortController();
 
-    fetchPortfolioData()
+    fetchPortfolioData(controller.signal)
       .then((result) => {
-        if (cancelled) return;
+        if (controller.signal.aborted) return;
         setData(result);
         setError(null);
       })
       .catch((err: unknown) => {
-        if (cancelled) return;
+        if (controller.signal.aborted) return;
         // Si ya tenemos el snapshot prerrenderizado en build, evitamos degradar la vista con error.
         if (initialSnapshot) return;
 
@@ -63,13 +63,13 @@ export function usePortfolioData(): UsePortfolioDataState {
         setError(message);
       })
       .finally(() => {
-        if (!cancelled) {
+        if (!controller.signal.aborted) {
           setLoading(false);
         }
       });
 
     return () => {
-      cancelled = true;
+      controller.abort();
     };
   }, [initialSnapshot]);
 

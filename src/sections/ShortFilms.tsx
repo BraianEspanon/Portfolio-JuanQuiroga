@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import type { Project } from '@/types/portfolio';
 import { Container } from '@/components/layout/Container';
 import { ProjectCard } from '@/components/media/ProjectCard';
@@ -7,7 +8,10 @@ interface ShortFilmsProps {
   onSelectProject: (project: Project) => void;
 }
 
-export function ShortFilms({ shortFilms, onSelectProject }: ShortFilmsProps) {
+export const ShortFilms = memo(function ShortFilms({
+  shortFilms,
+  onSelectProject,
+}: ShortFilmsProps) {
   if (shortFilms.length === 0) return null;
 
   return (
@@ -35,4 +39,4 @@ export function ShortFilms({ shortFilms, onSelectProject }: ShortFilmsProps) {
       </Container>
     </section>
   );
-}
+});

@@ -1,5 +1,6 @@
+import { memo } from 'react';
 import { Check } from 'lucide-react';
-import { motion } from 'motion/react';
+import { m } from 'motion/react';
 import type { Service } from '@/types/portfolio';
 import { Container } from '@/components/layout/Container';
 import { PillButton } from '@/components/ui/PillButton';
@@ -12,7 +13,7 @@ interface ServicesProps {
   whatsappNumber?: string;
 }
 
-export function Services({ services, whatsappNumber }: ServicesProps) {
+export const Services = memo(function Services({ services, whatsappNumber }: ServicesProps) {
   if (services.length === 0 && !whatsappNumber) return null;
 
   const whatsappUrl = whatsappNumber
@@ -33,13 +34,13 @@ export function Services({ services, whatsappNumber }: ServicesProps) {
           {services.length > 0 && (
             <ul className="mt-8 grid gap-3 text-left sm:grid-cols-2">
               {services.map((service, index) => (
-                <motion.li
+                <m.li
                   key={service._id}
                   initial={{ opacity: 0, y: 12 }}
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true, amount: 0.25 }}
                   transition={{ duration: 0.35, delay: Math.min(index * 0.05, 0.2) }}
-                  className="flex items-start gap-3 rounded-2xl border border-white/10 bg-white/[0.03] px-5 py-4 backdrop-blur-xs"
+                  className="flex items-start gap-3 rounded-2xl border border-white/10 bg-[#1c202c]/70 px-5 py-4"
                 >
                   <span
                     aria-hidden="true"
@@ -57,7 +58,7 @@ export function Services({ services, whatsappNumber }: ServicesProps) {
                       </p>
                     )}
                   </div>
-                </motion.li>
+                </m.li>
               ))}
             </ul>
           )}
@@ -74,4 +75,4 @@ export function Services({ services, whatsappNumber }: ServicesProps) {
       </Container>
     </section>
   );
-}
+});

@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import type { SiteSettings } from '@/types/portfolio';
 import { Container } from '@/components/layout/Container';
 import { SocialIcon } from '@/components/ui/SocialIcon';
@@ -12,7 +13,7 @@ interface FooterProps {
   settings: SiteSettings | null;
 }
 
-export function Footer({ settings }: FooterProps) {
+export const Footer = memo(function Footer({ settings }: FooterProps) {
   const links = buildContactLinks(settings);
 
   return (
@@ -54,4 +55,4 @@ export function Footer({ settings }: FooterProps) {
       </Container>
     </footer>
   );
-}
+});

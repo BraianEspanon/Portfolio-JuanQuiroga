@@ -1,8 +1,16 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, type MouseEvent } from 'react';
+import {
+  memo,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  type MouseEvent,
+} from 'react';
 import { Check, Copy, Film, Menu, X } from 'lucide-react';
 import {
   AnimatePresence,
-  motion,
+  m,
   useMotionValueEvent,
   useReducedMotion,
   useScroll,
@@ -27,7 +35,12 @@ interface HeaderProps {
 
 const DESKTOP_BREAKPOINT_PX = 768;
 
-export function Header({ settings, hasReels, hasShortFilms, hasServices }: HeaderProps) {
+export const Header = memo(function Header({
+  settings,
+  hasReels,
+  hasShortFilms,
+  hasServices,
+}: HeaderProps) {
   const prefersReducedMotion = useReducedMotion();
   const { scrollY } = useScroll();
   const [isInteractive, setIsInteractive] = useState(() =>
@@ -157,7 +170,7 @@ export function Header({ settings, hasReels, hasShortFilms, hasServices }: Heade
     <>
       <AnimatePresence>
         {mobileMenuOpen && (
-          <motion.div
+          <m.div
             key="mobile-header-backdrop"
             aria-hidden="true"
             initial={{ opacity: 0 }}
@@ -170,7 +183,7 @@ export function Header({ settings, hasReels, hasShortFilms, hasServices }: Heade
         )}
       </AnimatePresence>
 
-      <motion.header
+      <m.header
         style={
           mobileMenuOpen
             ? { opacity: 1, y: 0 }
@@ -307,7 +320,7 @@ export function Header({ settings, hasReels, hasShortFilms, hasServices }: Heade
         {/* Panel desplegable mobile */}
         <AnimatePresence>
           {mobileMenuOpen && hasMobileMenuContent && (
-            <motion.div
+            <m.div
               id="mobile-header-menu"
               key="mobile-header-panel"
               initial={{ opacity: 0, y: -8, scale: 0.98 }}
@@ -404,10 +417,10 @@ export function Header({ settings, hasReels, hasShortFilms, hasServices }: Heade
                   )}
                 </div>
               )}
-            </motion.div>
+            </m.div>
           )}
         </AnimatePresence>
-      </motion.header>
+      </m.header>
     </>
   );
-}
+});

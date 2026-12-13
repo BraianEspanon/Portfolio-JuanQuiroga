@@ -15,6 +15,7 @@
 @layer base {
   html {
     scroll-behavior: smooth;
+    scrollbar-gutter: stable;
     background-color: var(--color-surface);
     color: #ffffff;
     font-family: var(--font-sans);
@@ -71,4 +72,96 @@
     #000 93%,
     transparent 100%
   );
+}
+
+@keyframes backdrop-grid-down {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(0, 50vh, 0);
+  }
+}
+
+@keyframes backdrop-grid-up {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(0, -50vh, 0);
+  }
+}
+
+@keyframes backdrop-grid-opacity {
+  0% {
+    opacity: 0;
+  }
+  40% {
+    opacity: 0.38;
+  }
+  100% {
+    opacity: 0.28;
+  }
+}
+
+.backdrop-grid-mask {
+  -webkit-mask-image: radial-gradient(
+    62% 62% at 50% 50%,
+    rgba(0, 0, 0, 0.22) 0%,
+    #000 35%,
+    rgba(0, 0, 0, 0.55) 100%
+  );
+  mask-image: radial-gradient(
+    62% 62% at 50% 50%,
+    rgba(0, 0, 0, 0.22) 0%,
+    #000 35%,
+    rgba(0, 0, 0, 0.55) 100%
+  );
+}
+
+.backdrop-grid-line {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 1.25px;
+  background-color: #080c14;
+  will-change: transform, opacity;
+}
+
+.backdrop-grid-line-down {
+  animation:
+    backdrop-grid-down 18s cubic-bezier(0.55, 0.05, 0.9, 0.35) infinite,
+    backdrop-grid-opacity 18s linear infinite;
+}
+
+.backdrop-grid-line-up {
+  animation:
+    backdrop-grid-up 18s cubic-bezier(0.55, 0.05, 0.9, 0.35) infinite,
+    backdrop-grid-opacity 18s linear infinite;
+}
+
+.backdrop-grid-paused .backdrop-grid-line {
+  animation-play-state: paused;
+  will-change: auto;
+}
+
+@keyframes hero-scroll-bounce {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, 5px, 0);
+  }
+}
+
+.hero-scroll-cue {
+  animation: hero-scroll-bounce 2.4s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-scroll-cue {
+    animation: none;
+  }
 }
