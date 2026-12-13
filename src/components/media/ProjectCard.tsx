@@ -1,7 +1,7 @@
 import { Play } from 'lucide-react';
 import { m } from 'motion/react';
 import type { Project } from '@/types/portfolio';
-import { getOptimizedImageUrl } from '@/lib/sanityImage';
+import { getProjectThumbnailProps } from '@/lib/sanityImage';
 
 interface ProjectCardProps {
   project: Project;
@@ -22,13 +22,7 @@ export function ProjectCard({
 }: ProjectCardProps) {
   const isReel = project.category === 'reel';
   const TitleTag = isDecorativeClone ? 'p' : titleAs;
-  const imageWidth = isReel ? 600 : 1280;
-  const imageSrc = getOptimizedImageUrl(project.thumbnail, imageWidth, 84);
-  const imageSrcSmall = getOptimizedImageUrl(project.thumbnail, isReel ? 360 : 720, 80);
-  const srcSet =
-    imageSrc && imageSrcSmall
-      ? `${imageSrcSmall} ${isReel ? '360w' : '720w'}, ${imageSrc} ${imageWidth}w`
-      : undefined;
+  const { src: imageSrc, srcSet, sizes } = getProjectThumbnailProps(project.thumbnail, isReel);
 
   const content = (
     <>
@@ -45,8 +39,8 @@ export function ProjectCard({
           <img
             src={imageSrc}
             srcSet={srcSet}
-            sizes={isReel ? '(max-width: 640px) 46vw, 240px' : '(max-width: 768px) 94vw, 768px'}
-            alt={project.thumbnail.alt || project.title}
+            sizes={sizes}
+            alt=""
             loading="lazy"
             decoding="async"
             className="h-full w-full object-cover transition duration-500 ease-out group-hover:scale-[1.04]"

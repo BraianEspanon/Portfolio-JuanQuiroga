@@ -1,9 +1,9 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight, X } from 'lucide-react';
 import { AnimatePresence, m } from 'motion/react';
 import type { Project } from '@/types/portfolio';
 import { getCarouselNeighbors } from '@/lib/carouselUtils';
-import { getOptimizedImageUrl } from '@/lib/sanityImage';
+import { getProjectThumbnailProps } from '@/lib/sanityImage';
 import { MediaPlayer } from './MediaPlayer';
 
 interface VideoModalProps {
@@ -20,8 +20,20 @@ interface CoverflowSideCardProps {
 }
 
 function CoverflowSideCard({ project, side, onClick }: CoverflowSideCardProps) {
-  const thumbUrl = getOptimizedImageUrl(project.thumbnail, 600, 84);
+  const { src: thumbUrl, srcSet, sizes } = getProjectThumbnailProps(project.thumbnail, true);
+  const imgRef = useRef<HTMLImageElement | null>(null);
+  const [loadedSrc, setLoadedSrc] = useState<string | null>(null);
   const isLeft = side === 'left';
+
+  // Si la miniatura ya está en caché, la mostramos de inmediato sin parpadeo ni transición
+  useLayoutEffect(() => {
+    const img = imgRef.current;
+    if (thumbUrl && img && img.complete && img.naturalWidth > 0) {
+      setLoadedSrc(thumbUrl);
+    }
+  }, [thumbUrl]);
+
+  const isLoaded = Boolean(thumbUrl && loadedSrc === thumbUrl);
 
   return (
     <button
@@ -39,11 +51,18 @@ function CoverflowSideCard({ project, side, onClick }: CoverflowSideCardProps) {
     >
       {thumbUrl ? (
         <img
+          ref={imgRef}
+          key={project._id}
           src={thumbUrl}
-          alt={project.thumbnail.alt || project.title}
-          loading="lazy"
+          srcSet={srcSet}
+          sizes={sizes}
+          alt=""
+          loading="eager"
           decoding="async"
-          className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+          onLoad={() => setLoadedSrc(thumbUrl)}
+          className={`h-full w-full object-cover transition-[transform,opacity] duration-300 group-hover:scale-105 ${
+            isLoaded ? 'opacity-100' : 'opacity-0'
+          }`}
         />
       ) : (
         <div className="flex h-full w-full items-center justify-center bg-surface-elevated text-xs text-ink-muted">
@@ -107,6 +126,33 @@ export function VideoModal({ project, projects, onSelect, onClose }: VideoModalP
     },
     [currentIndex, onSelect],
   );
+
+  // Precarga en segundo plano las portadas vecinas (±1 y ±2) para que el Coverflow aparezca al instante
+  useEffect(() => {
+    if (!isOpen || !isReel || currentIndex < 0 || total <= 1) return;
+
+    const offsets = total >= 5 ? [-2, -1, 1, 2] : [-1, 1];
+    const preloaded: HTMLImageElement[] = [];
+
+    for (const offset of offsets) {
+      const idx = (currentIndex + offset + total) % total;
+      const neighbor = projects[idx];
+      if (!neighbor) continue;
+
+      const { src, srcSet, sizes } = getProjectThumbnailProps(neighbor.thumbnail, true);
+      if (!src) continue;
+
+      const img = new Image();
+      img.sizes = sizes;
+      if (srcSet) img.srcset = srcSet;
+      img.src = src;
+      preloaded.push(img);
+    }
+
+    return () => {
+      preloaded.length = 0;
+    };
+  }, [isOpen, isReel, currentIndex, total, projects]);
 
   // Bloquea el scroll de fondo únicamente al abrir/cerrar el modal (evita reflows al cambiar de video)
   useEffect(() => {
